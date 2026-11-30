@@ -4,42 +4,43 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>تطبيق DMC للمعدات والمستهلكات الطبية</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         /* === التصميم العام وتغيرات الألوان (Design Tokens) === */
         :root {
-            --primary: #0B5ED7;
-            --primary-light: #E7F1FF;
-            --accent: #14B8A6;
+            --primary: #0284C7;
+            --primary-light: #E0F2FE;
+            --accent: #0D9488;
             --accent-light: #CCFBF1;
-            --bg: #F4F7FB;
+            --bg: #F8FAFC;
             --surface: #FFFFFF;
             --text-main: #0F172A;
             --text-muted: #64748B;
             --border: #E2E8F0;
-            --success: #10B981;
-            --warning: #F59E0B;
-            --error: #EF4444;
-            --radius-sm: 12px;
-            --radius-md: 20px;
-            --radius-lg: 28px;
-            --shadow-sm: 0 4px 12px rgba(11, 94, 215, 0.06);
-            --shadow-md: 0 12px 32px rgba(15, 23, 42, 0.12);
-            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            --success: #059669;
+            --warning: #D97706;
+            --error: #DC2626;
+            --radius-sm: 16px;
+            --radius-md: 24px;
+            --radius-lg: 32px;
+            --shadow-sm: 0 4px 20px rgba(2, 132, 199, 0.08);
+            --shadow-md: 0 16px 40px rgba(15, 23, 42, 0.10);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         [data-theme="dark"] {
-            --primary: #3B82F6;
-            --primary-light: #1E3A8A;
+            --primary: #38BDF8;
+            --primary-light: #0369A1;
             --accent: #2DD4BF;
-            --accent-light: #134E4A;
-            --bg: #0B0F19;
-            --surface: #1E293B;
+            --accent-light: #115E59;
+            --bg: #090D16;
+            --surface: #131C31;
             --text-main: #F8FAFC;
             --text-muted: #94A3B8;
-            --border: #334155;
-            --shadow-sm: 0 2px 4px rgba(0,0,0,0.3);
-            --shadow-md: 0 8px 24px rgba(0,0,0,0.5);
+            --border: #1E293B;
+            --shadow-sm: 0 4px 20px rgba(0,0,0,0.4);
+            --shadow-md: 0 16px 40px rgba(0,0,0,0.7);
         }
 
         * {
@@ -398,6 +399,7 @@
     <!-- شريط سويتش الشاشات العلوي (للمراجعة السريعة) -->
     <div id="apkfact-screens">
         <button class="screen-pill active" onclick="switchScreen('welcome')">1. الترحيب</button>
+        <button class="screen-pill" onclick="switchScreen('otpVerify')">1.1. رمز التحقق OTP</button>
         <button class="screen-pill" onclick="switchScreen('auth')">2. تسجيل الدخول</button>
         <button class="screen-pill" onclick="switchScreen('accountType')">3. نوع الحساب</button>
         <button class="screen-pill" onclick="switchScreen('home')">4. الرئيسية</button>
@@ -442,6 +444,38 @@
             </div>
         </div>
 
+        <!-- ================= شاشة 2.1: التحقق من رمز OTP ================= -->
+        <div id="screen-otpVerify" class="screen-view fullscreen">
+            <div style="padding: 24px; display: flex; flex-direction: column; justify-content: space-between; height: 100%;">
+                <div>
+                    <div style="margin-top: 40px; margin-bottom: 24px; text-align: center;">
+                        <div style="width: 72px; height: 72px; background: var(--primary-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; color: var(--primary);">
+                            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        </div>
+                        <h2 style="font-size: 24px; font-weight: 800; margin-bottom: 8px;">أدخل رمز التحقق OTP</h2>
+                        <p style="font-size: 14px; color: var(--text-muted);">تم إرسال رمز مكون من 4 أرقام إلى بريدك الإلكتروني ahmed@clinic.sd</p>
+                    </div>
+
+                    <div style="display: flex; gap: 12px; justify-content: center; margin-bottom: 24px;" dir="ltr">
+                        <input type="text" maxlength="1" class="input-field" style="width: 60px; height: 60px; text-align: center; font-size: 24px; font-weight: 800;" placeholder="-">
+                        <input type="text" maxlength="1" class="input-field" style="width: 60px; height: 60px; text-align: center; font-size: 24px; font-weight: 800;" placeholder="-">
+                        <input type="text" maxlength="1" class="input-field" style="width: 60px; height: 60px; text-align: center; font-size: 24px; font-weight: 800;" placeholder="-">
+                        <input type="text" maxlength="1" class="input-field" style="width: 60px; height: 60px; text-align: center; font-size: 24px; font-weight: 800;" placeholder="-">
+                    </div>
+
+                    <div style="text-align: center; margin-bottom: 24px;">
+                        <span style="font-size: 13px; color: var(--text-muted);">لم تستلم الرمز؟ </span>
+                        <a href="#" onclick="alert('تم إعادة إرسال الرمز بنجاح'); return false;" style="font-size: 13px; color: var(--primary); font-weight: 700; text-decoration: none;">إعادة الإرسال (59ث)</a>
+                    </div>
+                </div>
+
+                <button class="btn-primary" onclick="switchScreen('accountType')">
+                    <span>تحكيد وتفعيل الحساب</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+            </div>
+        </div>
+
         <!-- ================= شاشة 2: تسجيل الدخول والإنشاء (Auth & OTP) ================= -->
         <div id="screen-auth" class="screen-view fullscreen">
             <div style="padding: 24px; display: flex; flex-direction: column; justify-content: space-between; height: 100%;">
@@ -477,8 +511,8 @@
                     </div>
                 </div>
 
-                <button class="btn-primary" onclick="switchScreen('accountType')">
-                    <span>متابعة وتأكيد البريد</span>
+                <button class="btn-primary" onclick="switchScreen('otpVerify')">
+                    <span>متابعة وإرسال رمز التحقق</span>
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
                 </button>
             </div>
@@ -560,12 +594,12 @@
                     </button>
                 </div>
 
-                <!-- بانر متحرك للعروض -->
-                <div style="background: linear-gradient(135deg, var(--primary) 0%, #1E40AF); color: white; padding: 20px; border-radius: var(--radius-lg); position: relative; overflow: hidden;">
+                <!-- بانر التخفيضات والعروض (يظهر فقط عند إضافته من تطبيق الإدارة) -->
+                <div id="admin-promo-banner" style="display: none; background: linear-gradient(135deg, var(--primary) 0%, #1E40AF); color: white; padding: 20px; border-radius: var(--radius-lg); position: relative; overflow: hidden;">
                     <div style="max-width: 65%;">
-                        <span class="badge" style="background: rgba(255,255,255,0.2); color: #fff; margin-bottom: 8px;">عروض الأسبوع</span>
-                        <h3 style="font-size: 18px; font-weight: 800; margin-bottom: 4px;">تخفيضات كبرى على أجهزة المختبرات</h3>
-                        <p style="font-size: 13px; opacity: 0.9; margin-bottom: 12px;">شحن مجاني للطلبات فوق 500 ألف جنيه</p>
+                        <span class="badge" style="background: rgba(255,255,255,0.2); color: #fff; margin-bottom: 8px;">عرض خاص من الإدارة</span>
+                        <h3 id="admin-promo-title" style="font-size: 18px; font-weight: 800; margin-bottom: 4px;">تخفيضات كبرى</h3>
+                        <p id="admin-promo-desc" style="font-size: 13px; opacity: 0.9; margin-bottom: 12px;">تابع أحدث العروض المضافة.</p>
                         <button style="background: #fff; color: var(--primary); border: none; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 700; cursor: pointer;" onclick="switchScreen('catalog')">اطلب الآن</button>
                     </div>
                     <div style="position: absolute; left: -10px; bottom: -10px; opacity: 0.2;">
@@ -612,9 +646,7 @@
                     <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 12px;">الأكثر طلباً</h3>
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
                         <div class="card" onclick="switchScreen('productDetails')" style="cursor: pointer; padding: 12px;">
-                            <div style="background: var(--bg); height: 110px; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; color: var(--text-muted);">
-                                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-                            </div>
+                            <div style="background: var(--primary-light); height: 120px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; color: var(--primary); overflow: hidden; border: 1px solid var(--border);"><img src="https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=300&q=80" alt="Product" style="width: 100%; height: 100%; object-fit: cover;"></div>
                             <span class="badge badge-success" style="font-size: 10px; margin-bottom: 4px;">متوفر بالمخزون</span>
                             <h4 style="font-size: 14px; font-weight: 700; margin-bottom: 4px;">جهاز قياس ضغط رقمي</h4>
                             <div style="display: flex; justify-content: space-between; align-items: center;">
@@ -624,9 +656,7 @@
                         </div>
 
                         <div class="card" onclick="switchScreen('productDetails')" style="cursor: pointer; padding: 12px;">
-                            <div style="background: var(--bg); height: 110px; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; color: var(--text-muted);">
-                                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
-                            </div>
+                            <div style="background: var(--primary-light); height: 120px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; color: var(--primary); overflow: hidden; border: 1px solid var(--border);"><img src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=300&q=80" alt="Product" style="width: 100%; height: 100%; object-fit: cover;"></div>
                             <span class="badge badge-primary" style="font-size: 10px; margin-bottom: 4px;">وصل حديثاً</span>
                             <h4 style="font-size: 14px; font-weight: 700; margin-bottom: 4px;">مستحضرات تعقيم جراحي</h4>
                             <div style="display: flex; justify-content: space-between; align-items: center;">
@@ -1066,7 +1096,7 @@
 
             // إخفاء الشريط السفلي في الشاشات الأولى غير الرئيسية
             const bottomNav = document.getElementById('main-bottom-nav');
-            if (['welcome', 'auth', 'accountType'].includes(screenId)) {
+            if (['welcome', 'auth', 'otpVerify', 'accountType'].includes(screenId)) {
                 bottomNav.style.display = 'none';
             } else {
                 bottomNav.style.display = 'flex';

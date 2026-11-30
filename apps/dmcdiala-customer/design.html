@@ -1,1133 +1,1505 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تطبيق DMC للمعدات والمستهلكات الطبية</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        /* === التصميم العام وتغيرات الألوان (Design Tokens) === */
-        :root {
-            --primary: #0284C7;
-            --primary-light: #E0F2FE;
-            --accent: #0D9488;
-            --accent-light: #CCFBF1;
-            --bg: #F8FAFC;
-            --surface: #FFFFFF;
-            --text-main: #0F172A;
-            --text-muted: #64748B;
-            --border: #E2E8F0;
-            --success: #059669;
-            --warning: #D97706;
-            --error: #DC2626;
-            --radius-sm: 16px;
-            --radius-md: 24px;
-            --radius-lg: 32px;
-            --shadow-sm: 0 4px 20px rgba(2, 132, 199, 0.08);
-            --shadow-md: 0 16px 40px rgba(15, 23, 42, 0.10);
-            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تطبيق DMC للمعدات الطبية - الزبون</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+    /* ==========================================
+       DESIGN TOKENS & THEMING (Soft Medical & Modern)
+       ========================================== */
+    :root {
+        --primary: #0B5ED7;
+        --primary-light: #E7F0FF;
+        --primary-dark: #084298;
+        --accent: #14B8A6;
+        --accent-light: #F0FDFA;
+        --bg-main: #F4F7FB;
+        --surface: #FFFFFF;
+        --text-main: #0F172A;
+        --text-muted: #64748B;
+        --border: #E2E8F0;
+        --success: #10B981;
+        --success-bg: #D1FAE5;
+        --warning: #F59E0B;
+        --warning-bg: #FEF3C7;
+        --error: #EF4444;
+        --error-bg: #FEE2E2;
+        
+        --radius-sm: 8px;
+        --radius-md: 14px;
+        --radius-lg: 20px;
+        --radius-full: 9999px;
+        
+        --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+        --shadow-md: 0 4px 12px rgba(11, 94, 215, 0.08);
+        --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.1);
+        
+        --transition: all 0.2s ease-in-out;
+    }
 
-        [data-theme="dark"] {
-            --primary: #38BDF8;
-            --primary-light: #0369A1;
-            --accent: #2DD4BF;
-            --accent-light: #115E59;
-            --bg: #090D16;
-            --surface: #131C31;
-            --text-main: #F8FAFC;
-            --text-muted: #94A3B8;
-            --border: #1E293B;
-            --shadow-sm: 0 4px 20px rgba(0,0,0,0.4);
-            --shadow-md: 0 16px 40px rgba(0,0,0,0.7);
-        }
+    [data-theme="dark"] {
+        --primary: #3B82F6;
+        --primary-light: #1E3A8A;
+        --primary-dark: #60A5FA;
+        --accent: #2DD4BF;
+        --accent-light: #042F2E;
+        --bg-main: #0B0F19;
+        --surface: #1E293B;
+        --text-main: #F8FAFC;
+        --text-muted: #94A3B8;
+        --border: #334155;
+        --success: #34D399;
+        --success-bg: #064E3B;
+        --warning: #FBBF24;
+        --warning-bg: #78350F;
+        --error: #F87171;
+        --error-bg: #7F1D1D;
+        --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
+        --shadow-md: 0 4px 12px rgba(0,0,0,0.4);
+        --shadow-lg: 0 10px 25px rgba(0,0,0,0.5);
+    }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Cairo', sans-serif;
-            -webkit-tap-highlight-color: transparent;
-        }
+    /* ==========================================
+       RESET & BASE STYLES
+       ========================================== */
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: 'Cairo', sans-serif;
+        -webkit-tap-highlight-color: transparent;
+    }
 
-        body {
-            background-color: #0f172a;
-            color: var(--text-main);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: flex-start;
-            min-height: 100vh;
-            padding: 0;
-            overflow-x: hidden;
-        }
+    body {
+        background-color: #0f172a;
+        color: var(--text-main);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        min-height: 100vh;
+        overflow-x: hidden;
+    }
 
-        /* === شريط التنقل بين الشاشات العلوي الخاص بالمراجعة (APKFact Screens Switcher) === */
-        #apkfact-screens {
-            width: 100%;
-            background: rgba(15, 23, 42, 0.95);
-            backdrop-filter: blur(8px);
-            padding: 10px 16px;
-            display: flex;
-            gap: 8px;
-            overflow-x: auto;
-            white-space: nowrap;
-            position: sticky;
-            top: 0;
-            z-index: 9999;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
-        }
+    /* ==========================================
+       SCREENS SWITCHER (Reviewer Bar)
+       ========================================== */
+    #apkfact-screens {
+        width: 100%;
+        background: rgba(15, 23, 42, 0.95);
+        backdrop-filter: blur(8px);
+        padding: 10px 16px;
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        white-space: nowrap;
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+        direction: rtl;
+    }
 
-        #apkfact-screens::-webkit-scrollbar {
-            height: 4px;
-        }
-        #apkfact-screens::-webkit-scrollbar-thumb {
-            background: var(--accent);
-            border-radius: 4px;
-        }
+    #apkfact-screens::-webkit-scrollbar {
+        height: 4px;
+    }
+    #apkfact-screens::-webkit-scrollbar-thumb {
+        background: var(--accent);
+        border-radius: 4px;
+    }
 
-        .screen-pill {
-            background: rgba(255, 255, 255, 0.1);
-            color: #fff;
-            padding: 6px 14px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: var(--transition);
-            border: 1px solid transparent;
-        }
+    .screen-pill {
+        background: rgba(255,255,255,0.1);
+        color: #fff;
+        padding: 6px 14px;
+        border-radius: var(--radius-full);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: var(--transition);
+        flex-shrink: 0;
+    }
 
-        .screen-pill:hover {
-            background: rgba(255, 255, 255, 0.2);
-        }
+    .screen-pill:hover, .screen-pill.active {
+        background: var(--primary);
+        border-color: rgba(255,255,255,0.3);
+        box-shadow: 0 0 10px rgba(11, 94, 215, 0.5);
+    }
 
-        .screen-pill.active {
-            background: var(--accent);
-            color: #0F172A;
-            border-color: #fff;
-        }
+    /* ==========================================
+       PHONE CONTAINER (M3 Mobile Frame)
+       ========================================== */
+    .phone-container {
+        width: 100%;
+        max-width: 412px;
+        height: 844px;
+        background-color: var(--bg-main);
+        margin: 20px 0;
+        border-radius: 40px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 0 12px #1e293b;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        overflow: hidden;
+        transition: var(--transition);
+    }
 
-        /* === إطار الهاتف المحمول === */
-        .phone-container {
-            width: 100%;
-            max-width: 412px;
-            height: 844px;
-            background: var(--bg);
-            position: relative;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            border-radius: 0;
-            margin: 0 auto;
-        }
+    /* Status Bar */
+    .phone-status-bar {
+        height: 36px;
+        background: var(--surface);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 24px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-main);
+        z-index: 50;
+        border-bottom: 1px solid var(--border);
+    }
 
-        @media (min-width: 450px) {
-            body {
-                padding: 20px 0;
-            }
-            .phone-container {
-                border-radius: 40px;
-                border: 8px solid #1E293B;
-                height: 850px;
-            }
-        }
+    .status-icons {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+    }
 
-        /* حاوية الشاشات داخل الهاتف */
-        .screen-view {
-            display: none;
-            flex-direction: column;
-            flex: 1;
-            overflow-y: auto;
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 70px; /* مساحة لشريط التنقل السفلي */
-            background: var(--bg);
-            animation: fadeIn 0.25s ease-out;
-        }
+    /* App Views Container */
+    .app-views {
+        flex: 1;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
 
-        .screen-view.active {
-            display: flex;
-        }
+    .view-screen {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: var(--bg-main);
+        display: flex;
+        flex-direction: column;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(10px);
+        transition: opacity 0.25s ease, transform 0.25s ease;
+        overflow-y: auto;
+        z-index: 1;
+    }
 
-        /* شاشات كاملة بدون شريط سفلي */
-        .screen-view.fullscreen {
-            bottom: 0;
-        }
+    .view-screen.active {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateY(0);
+        z-index: 10;
+    }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+    .view-screen::-webkit-scrollbar {
+        width: 4px;
+    }
+    .view-screen::-webkit-scrollbar-thumb {
+        background: var(--border);
+        border-radius: 4px;
+    }
 
-        /* عناصر مشتركة ومكونات مادية */
-        .app-bar {
-            background: var(--surface);
-            padding: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            border-bottom: 1px solid var(--border);
-            position: sticky;
-            top: 0;
-            z-index: 10;
-        }
+    /* ==========================================
+       COMMON UI COMPONENTS
+       ========================================== */
+    .app-bar {
+        background: var(--surface);
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        z-index: 40;
+    }
 
-        .app-bar h2 {
-            font-size: 18px;
-            font-weight: 700;
-            color: var(--text-main);
-        }
+    .app-bar-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--text-main);
+    }
 
-        .icon-btn {
-            background: none;
-            border: none;
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            color: var(--text-main);
-            transition: var(--transition);
-        }
+    .icon-btn {
+        background: none;
+        border: none;
+        width: 40px;
+        height: 40px;
+        border-radius: var(--radius-full);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-main);
+        cursor: pointer;
+        transition: var(--transition);
+    }
 
-        .icon-btn:hover {
-            background: var(--border);
-        }
+    .icon-btn:hover {
+        background: var(--primary-light);
+        color: var(--primary);
+    }
 
-        .btn-primary {
-            background: linear-gradient(135deg, var(--primary) 0%, #1d4ed8 100%);
-            color: white;
-            border: none;
-            padding: 14px 24px;
-            border-radius: var(--radius-md);
-            font-size: 16px;
-            font-weight: 700;
-            width: 100%;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            box-shadow: 0 8px 20px rgba(11, 94, 215, 0.25);
-            transition: var(--transition);
-            min-height: 52px;
-        }
+    /* Bottom Navigation Bar (Material 3 Style) */
+    .bottom-nav {
+        background: var(--surface);
+        height: 72px;
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        border-top: 1px solid var(--border);
+        position: sticky;
+        bottom: 0;
+        z-index: 40;
+        padding: 0 8px;
+    }
 
-        .btn-primary:active {
-            transform: scale(0.98);
-            opacity: 0.9;
-        }
+    .nav-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: var(--text-muted);
+        font-size: 11px;
+        font-weight: 600;
+        gap: 4px;
+        width: 60px;
+        transition: var(--transition);
+    }
 
-        .btn-outline {
-            background: transparent;
-            color: var(--primary);
-            border: 2px solid var(--primary);
-            padding: 12px 20px;
-            border-radius: var(--radius-md);
-            font-size: 15px;
-            font-weight: 700;
-            width: 100%;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            transition: var(--transition);
-            min-height: 48px;
-        }
+    .nav-item svg {
+        width: 22px;
+        height: 22px;
+        stroke-width: 2px;
+        transition: var(--transition);
+    }
 
-        .input-group {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            margin-bottom: 16px;
-            width: 100%;
-        }
+    .nav-item.active {
+        color: var(--primary);
+    }
 
-        .input-group label {
-            font-size: 14px;
-            font-weight: 600;
-            color: var(--text-main);
-        }
+    .nav-item.active .nav-pill-bg {
+        background: var(--primary-light);
+        width: 56px;
+        height: 32px;
+        border-radius: var(--radius-full);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .nav-item.active svg {
+        stroke: var(--primary);
+        stroke-width: 2.5px;
+    }
 
-        .input-field {
-            background: var(--surface);
-            border: 1.5px solid var(--border);
-            padding: 14px 18px;
-            border-radius: var(--radius-md);
-            font-size: 15px;
-            color: var(--text-main);
-            outline: none;
-            transition: var(--transition);
-            width: 100%;
-            min-height: 52px;
-            box-shadow: inset 0 1px 2px rgba(0,0,0,0.02);
-        }
+    /* Buttons */
+    .btn-primary {
+        background: var(--primary);
+        color: #ffffff;
+        border: none;
+        border-radius: var(--radius-md);
+        padding: 14px 20px;
+        font-size: 16px;
+        font-weight: 700;
+        width: 100%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        box-shadow: var(--shadow-md);
+        transition: var(--transition);
+    }
 
-        .input-field:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(11, 94, 215, 0.15);
-        }
+    .btn-primary:hover {
+        background: var(--primary-dark);
+        transform: translateY(-1px);
+    }
 
-        /* شريط التنقل السفلي */
-        .bottom-nav {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            height: 70px;
-            background: var(--surface);
-            border-top: 1px solid var(--border);
-            display: flex;
-            justify-content: space-around;
-            align-items: center;
-            z-index: 100;
-        }
+    .btn-secondary {
+        background: var(--primary-light);
+        color: var(--primary);
+        border: none;
+        border-radius: var(--radius-md);
+        padding: 12px 20px;
+        font-size: 15px;
+        font-weight: 600;
+        width: 100%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: var(--transition);
+    }
 
-        .nav-item {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            background: none;
-            border: none;
-            color: var(--text-muted);
-            font-size: 11px;
-            font-weight: 600;
-            cursor: pointer;
-            flex: 1;
-            height: 100%;
-            transition: var(--transition);
-        }
+    .btn-secondary:hover {
+        background: #d0e3ff;
+    }
 
-        .nav-item svg {
-            width: 22px;
-            height: 22px;
-            margin-bottom: 4px;
-            stroke-width: 2px;
-        }
+    /* Inputs */
+    .input-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        width: 100%;
+    }
 
-        .nav-item.active {
-            color: var(--primary);
-        }
+    .input-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-main);
+    }
 
-        .nav-item.active svg {
-            stroke: var(--primary);
-            fill: var(--primary-light);
-        }
+    .text-input {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 12px 16px;
+        font-size: 15px;
+        color: var(--text-main);
+        outline: none;
+        transition: var(--transition);
+        width: 100%;
+    }
 
-        /* عناصر واجهة الاستخدام المخصصة */
-        .card {
-            background: var(--surface);
-            border-radius: var(--radius-md);
-            padding: 18px;
-            box-shadow: var(--shadow-sm);
-            border: 1px solid var(--border);
-            transition: var(--transition);
-        }
-        .card:hover {
-            box-shadow: var(--shadow-md);
-            transform: translateY(-2px);
-        }
+    .text-input:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(11, 94, 215, 0.15);
+    }
 
-        .badge {
-            padding: 4px 10px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 700;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-        }
-        .badge-success { background: rgba(16, 185, 129, 0.15); color: var(--success); }
-        .badge-warning { background: rgba(245, 158, 11, 0.15); color: var(--warning); }
-        .badge-primary { background: var(--primary-light); color: var(--primary); }
+    /* Cards */
+    .card {
+        background: var(--surface);
+        border-radius: var(--radius-md);
+        padding: 16px;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--border);
+    }
 
-        /* هيكل الشاشات بالتفصيل */
-        /* 1. الترحيب */
-        .welcome-slider {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 32px 24px;
-            text-align: center;
-            flex: 1;
-            background: linear-gradient(135deg, var(--surface) 0%, var(--bg) 100%);
-        }
-        .logo-box {
-            width: 100px;
-            height: 100px;
-            background: var(--primary-light);
-            border-radius: 30px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 24px;
-            color: var(--primary);
-            box-shadow: var(--shadow-md);
-        }
+    /* Badge */
+    .badge {
+        padding: 4px 10px;
+        border-radius: var(--radius-full);
+        font-size: 11px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .badge-success { background: var(--success-bg); color: var(--success); }
+    .badge-warning { background: var(--warning-bg); color: var(--warning); }
+    .badge-error { background: var(--error-bg); color: var(--error); }
+    .badge-primary { background: var(--primary-light); color: var(--primary); }
 
-        /* سويتش الوضع الليلي الثابت داخل التطبيق */
-        .theme-toggle-floating {
-            position: absolute;
-            top: 16px;
-            left: 16px;
-            z-index: 1000;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 50%;
-            width: 36px;
-            height: 36px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            box-shadow: var(--shadow-sm);
-        }
-    </style>
+    /* Utilities */
+    .flex-row { display: flex; align-items: center; justify-content: space-between; }
+    .gap-12 { gap: 12px; }
+    .mt-16 { margin-top: 16px; }
+    .text-muted { color: var(--text-muted); font-size: 13px; }
+
+    /* Toast Notification */
+    .toast {
+        position: absolute;
+        bottom: 90px;
+        left: 50%;
+        transform: translateX(-50%) translateY(100px);
+        background: var(--text-main);
+        color: var(--surface);
+        padding: 12px 20px;
+        border-radius: var(--radius-full);
+        font-size: 14px;
+        font-weight: 600;
+        box-shadow: var(--shadow-lg);
+        z-index: 1000;
+        transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        opacity: 0;
+        pointer-events: none;
+        white-space: nowrap;
+    }
+    .toast.show {
+        transform: translateX(-50%) translateY(0);
+        opacity: 1;
+    }
+
+    /* ==========================================
+       SPECIFIC SCREENS STYLING
+       ========================================== */
+
+    /* 1. Onboarding */
+    .onboarding-slide {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 30px;
+        flex: 1;
+    }
+    .onboarding-hero {
+        width: 160px;
+        height: 160px;
+        background: var(--primary-light);
+        border-radius: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary);
+        margin-bottom: 32px;
+        box-shadow: var(--shadow-md);
+    }
+    .dots-indicator {
+        display: flex;
+        gap: 8px;
+        margin: 20px 0;
+    }
+    .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: var(--radius-full);
+        background: var(--border);
+        transition: var(--transition);
+    }
+    .dot.active {
+        width: 24px;
+        background: var(--primary);
+    }
+
+    /* 2. Login & OTP */
+    .auth-container {
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        flex: 1;
+        gap: 20px;
+    }
+    .otp-inputs {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        direction: ltr;
+    }
+    .otp-box {
+        width: 48px;
+        height: 56px;
+        border: 2px solid var(--border);
+        border-radius: var(--radius-md);
+        text-align: center;
+        font-size: 22px;
+        font-weight: 700;
+        background: var(--surface);
+        color: var(--text-main);
+        outline: none;
+    }
+    .otp-box:focus {
+        border-color: var(--primary);
+    }
+
+    /* 3. Home Screen */
+    .search-bar-container {
+        padding: 16px;
+        background: var(--surface);
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        border-bottom: 1px solid var(--border);
+    }
+    .search-box {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        background: var(--bg-main);
+        border-radius: var(--radius-md);
+        padding: 0 12px;
+        border: 1px solid var(--border);
+        gap: 8px;
+    }
+    .search-input {
+        border: none;
+        background: none;
+        padding: 10px 0;
+        font-size: 14px;
+        color: var(--text-main);
+        outline: none;
+        width: 100%;
+    }
+    .banner-carousel {
+        padding: 16px;
+        overflow-x: auto;
+        display: flex;
+        gap: 12px;
+        scroll-snap-type: x mandatory;
+    }
+    .banner-card {
+        min-width: 280px;
+        height: 140px;
+        background: linear-gradient(135deg, var(--primary), var(--accent));
+        border-radius: var(--radius-lg);
+        padding: 20px;
+        color: #fff;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        scroll-snap-align: center;
+        box-shadow: var(--shadow-md);
+    }
+    .categories-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        padding: 0 16px;
+    }
+    .category-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+    }
+    .category-icon {
+        width: 56px;
+        height: 56px;
+        background: var(--surface);
+        border-radius: var(--radius-full);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary);
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--border);
+        transition: var(--transition);
+    }
+    .category-item:hover .category-icon {
+        background: var(--primary);
+        color: #fff;
+    }
+    .category-title {
+        font-size: 12px;
+        font-weight: 600;
+        text-align: center;
+        color: var(--text-main);
+    }
+
+    /* Product Grid */
+    .product-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        padding: 16px;
+    }
+    .product-card {
+        background: var(--surface);
+        border-radius: var(--radius-md);
+        padding: 12px;
+        border: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 10px;
+        position: relative;
+        cursor: pointer;
+        transition: var(--transition);
+    }
+    .product-card:hover {
+        box-shadow: var(--shadow-md);
+        transform: translateY(-2px);
+    }
+    .product-thumb {
+        width: 100%;
+        height: 110px;
+        background: var(--bg-main);
+        border-radius: var(--radius-sm);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary);
+        font-size: 32px;
+    }
+
+    /* Skeleton Loading */
+    .skeleton {
+        background: linear-gradient(90deg, var(--border) 25%, var(--bg-main) 50%, var(--border) 75%);
+        background-size: 200% 100%;
+        animation: shimmer 1.5s infinite;
+        border-radius: var(--radius-sm);
+    }
+    @keyframes shimmer {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+    }
+
+    /* Timeline Order Tracking */
+    .timeline {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        padding: 20px;
+        position: relative;
+    }
+    .timeline::before {
+        content: '';
+        position: absolute;
+        right: 35px;
+        top: 30px;
+        bottom: 30px;
+        width: 2px;
+        background: var(--border);
+    }
+    .timeline-item {
+        display: flex;
+        gap: 16px;
+        align-items: flex-start;
+        position: relative;
+        z-index: 2;
+    }
+    .timeline-dot {
+        width: 30px;
+        height: 30px;
+        border-radius: var(--radius-full);
+        background: var(--surface);
+        border: 2px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-muted);
+        font-size: 12px;
+    }
+    .timeline-item.completed .timeline-dot {
+        background: var(--success);
+        border-color: var(--success);
+        color: #fff;
+    }
+    .timeline-item.active .timeline-dot {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: #fff;
+        box-shadow: 0 0 0 4px var(--primary-light);
+    }
+
+    /* Empty state */
+    .empty-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px;
+        text-align: center;
+        gap: 16px;
+        flex: 1;
+    }
+    .empty-icon {
+        width: 80px;
+        height: 80px;
+        background: var(--primary-light);
+        border-radius: var(--radius-full);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary);
+        font-size: 36px;
+    }
+
+</style>
 </head>
-<body data-theme="light">
+<body>
 
-    <!-- شريط سويتش الشاشات العلوي (للمراجعة السريعة) -->
-    <div id="apkfact-screens">
-        <button class="screen-pill active" onclick="switchScreen('welcome')">1. الترحيب</button>
-        <button class="screen-pill" onclick="switchScreen('otpVerify')">1.1. رمز التحقق OTP</button>
-        <button class="screen-pill" onclick="switchScreen('auth')">2. تسجيل الدخول</button>
-        <button class="screen-pill" onclick="switchScreen('accountType')">3. نوع الحساب</button>
-        <button class="screen-pill" onclick="switchScreen('home')">4. الرئيسية</button>
-        <button class="screen-pill" onclick="switchScreen('catalog')">5. الأقسام والمنتجات</button>
-        <button class="screen-pill" onclick="switchScreen('productDetails')">6. تفاصيل المنتج</button>
-        <button class="screen-pill" onclick="switchScreen('cart')">7. السلة والدفع</button>
-        <button class="screen-pill" onclick="switchScreen('orders')">8. تتبع الطلبات</button>
-        <button class="screen-pill" onclick="switchScreen('profile')">9. الحساب والمفضلة</button>
-        <button class="screen-pill" onclick="switchScreen('notifications')">10. الإشعارات</button>
-        <button class="screen-pill" onclick="switchScreen('emptyState')">حالة فارغة</button>
-        <button class="screen-pill" onclick="switchScreen('skeletonState')">جاري التحميل</button>
+<!-- SCREENS SWITCHER (Reviewer Header) -->
+<div id="apkfact-screens">
+    <div class="screen-pill active" onclick="switchScreen('onboarding')">1. الترحيب</div>
+    <div class="screen-pill" onclick="switchScreen('login')">2. تسجيل الدخول</div>
+    <div class="screen-pill" onclick="switchScreen('otp')">3. رمز التحقق OTP</div>
+    <div class="screen-pill" onclick="switchScreen('accountType')">4. نوع الحساب</div>
+    <div class="screen-pill" onclick="switchScreen('home')">5. الرئيسية</div>
+    <div class="screen-pill" onclick="switchScreen('categories')">6. الأقسام والمنتجات</div>
+    <div class="screen-pill" onclick="switchScreen('productDetails')">7. تفاصيل المنتج</div>
+    <div class="screen-pill" onclick="switchScreen('cart')">8. السلة والطلب</div>
+    <div class="screen-pill" onclick="switchScreen('orders')">9. الطلبات وتتبعها</div>
+    <div class="screen-pill" onclick="switchScreen('account')">10. حسابي والمفضلة</div>
+    <div class="screen-pill" onclick="switchScreen('skeleton')">حالة التحميل (Skeleton)</div>
+    <div class="screen-pill" onclick="switchScreen('empty')">حالة فارغة (Empty)</div>
+</div>
+
+<!-- PHONE DEVICE WRAPPER -->
+<div class="phone-container">
+    <!-- Phone Status Bar -->
+    <div class="phone-status-bar">
+        <span>9:41</span>
+        <div class="status-icons">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h.01M2 10l10 10 10-10M12 4v16"/></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="10" rx="2" ry="2"/><line x1="22" y1="11" x2="22" y2="13"/></svg>
+        </div>
     </div>
 
-    <!-- إطار الهاتف المحمول -->
-    <div class="phone-container">
+    <!-- APP VIEWS HOLDER -->
+    <div class="app-views">
 
-        <!-- زر تبديل الوضع الليلي -->
-        <button class="theme-toggle-floating" onclick="toggleTheme()" title="تبديل الوضع الليلي">
-            <svg id="theme-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-        </button>
-
-        <!-- ================= شاشة 1: الترحيب (Welcome) ================= -->
-        <div id="screen-welcome" class="screen-view fullscreen active">
-            <div class="welcome-slider">
-                <div class="logo-box">
-                    <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+        <!-- ================= SCREEN 1: ONBOARDING ================= -->
+        <div id="screen-onboarding" class="view-screen active">
+            <div style="padding: 20px; display: flex; justify-content: flex-end;">
+                <button onclick="switchScreen('login')" style="background:none; border:none; color:var(--text-muted); font-weight:600; cursor:pointer;">تخطي</button>
+            </div>
+            <div class="onboarding-slide">
+                <div class="onboarding-hero">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
                 </div>
-                <h1 style="font-size: 26px; font-weight: 800; color: var(--primary); margin-bottom: 8px;">dmcdiala</h1>
-                <p style="font-size: 13px; font-weight: 700; color: var(--accent); margin-bottom: 16px; letter-spacing: 0.5px;">DIALA MEDICAL & CHEMICAL EQUIPMENT</p>
-                <p style="font-size: 15px; color: var(--text-muted); margin-bottom: 32px; line-height: 1.6;">وجهتك الأولى لتوريد المعدات والمستهلكات الطبية والمختبرات في السودان بأعلى معايير الجودة.</p>
+                <h2 style="font-size: 24px; font-weight: 800; margin-bottom: 12px; color: var(--text-main);">مرحباً بك في تطبيق DMC</h2>
+                <p class="text-muted">وجهتك الأولى لتوفير المعدات والمستهلكات الطبية المعتمدة بأفضل الأسعار وبأعلى معايير الجودة في السودان.</p>
+                <div class="dots-indicator">
+                    <div class="dot active"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                </div>
+            </div>
+            <div style="padding: 24px;">
+                <button class="btn-primary" onclick="switchScreen('login')">التالي</button>
+            </div>
+        </div>
+
+        <!-- ================= SCREEN 2: LOGIN ================= -->
+        <div id="screen-login" class="view-screen">
+            <div class="app-bar">
+                <button class="icon-btn" onclick="switchScreen('onboarding')">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+                <span class="app-bar-title">تسجيل الدخول</span>
+                <div style="width: 40px;"></div>
+            </div>
+            <div class="auth-container">
+                <div>
+                    <h2 style="font-size: 22px; font-weight: 700; margin-bottom: 8px;">أهلاً بك مجدداً</h2>
+                    <p class="text-muted">أدخل البريد الإلكتروني ورقم الهاتف للبدء</p>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">البريد الإلكتروني</label>
+                    <input type="email" class="text-input" placeholder="example@domain.com" style="direction: ltr; text-align: right;" value="customer@pharma.sd" />
+                </div>
+                <div class="input-group">
+                    <label class="input-label">رقم الهاتف</label>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="text" class="text-input" value="+249" style="width: 80px; text-align: center;" disabled />
+                        <input type="tel" class="text-input" placeholder="912345678" style="direction: ltr; text-align: right;" value="912345678" />
+                    </div>
+                </div>
+                <button class="btn-primary mt-16" onclick="switchScreen('otp')">إرسال رمز التحقق</button>
+            </div>
+        </div>
+
+        <!-- ================= SCREEN 3: OTP ================= -->
+        <div id="screen-otp" class="view-screen">
+            <div class="app-bar">
+                <button class="icon-btn" onclick="switchScreen('login')">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+                <span class="app-bar-title">رمز التحقق</span>
+                <div style="width: 40px;"></div>
+            </div>
+            <div class="auth-container" style="text-align: center;">
+                <div>
+                    <h2 style="font-size: 22px; font-weight: 700; margin-bottom: 8px;">أدخل رمز التحقق</h2>
+                    <p class="text-muted">تم إرسال رمز التحقق إلى بريدك الإلكتروني customer@pharma.sd</p>
+                </div>
+                <div class="otp-inputs">
+                    <input type="text" class="otp-box" maxlength="1" value="4" />
+                    <input type="text" class="otp-box" maxlength="1" value="8" />
+                    <input type="text" class="otp-box" maxlength="1" value="2" />
+                    <input type="text" class="otp-box" maxlength="1" value="9" />
+                </div>
+                <p class="text-muted">إعادة إرسال الرمز خلال <span style="color:var(--primary); font-weight:700;">59 ثانية</span></p>
+                <button class="btn-primary mt-16" onclick="switchScreen('accountType')">تأكيد ومتابعة</button>
+            </div>
+        </div>
+
+        <!-- ================= SCREEN 4: ACCOUNT TYPE ================= -->
+        <div id="screen-accountType" class="view-screen">
+            <div class="app-bar">
+                <span class="app-bar-title">نوع الحساب والمنشأة</span>
+            </div>
+            <div style="padding: 20px; display: flex; flex-direction: column; gap: 16px; flex: 1;">
+                <p class="text-muted">اختر نوع حسابك لتخصيص الأسعار والخدمات المناسبة لك:</p>
                 
-                <div style="display: flex; gap: 8px; margin-bottom: 32px;">
-                    <span style="width: 24px; height: 6px; background: var(--primary); border-radius: 3px;"></span>
-                    <span style="width: 8px; height: 6px; background: var(--border); border-radius: 3px;"></span>
-                    <span style="width: 8px; height: 6px; background: var(--border); border-radius: 3px;"></span>
+                <div class="card" style="border: 2px solid var(--primary); background: var(--primary-light); cursor: pointer;" onclick="showToast('تم اختيار حساب فردي (مواطن/طبيب)')">
+                    <div class="flex-row">
+                        <div style="display: flex; gap: 12px; align-items: center;">
+                            <div style="width: 40px; height: 40px; background: var(--primary); color: #fff; border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center;">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            </div>
+                            <div>
+                                <h4 style="font-size: 16px; font-weight: 700;">فرد (مواطن / ممارس صحي)</h4>
+                                <p class="text-muted">حساب شخصي لشراء المعدات والمستهلكات الفردية</p>
+                            </div>
+                        </div>
+                        <input type="radio" checked />
+                    </div>
                 </div>
 
-                <button class="btn-primary" onclick="switchScreen('auth')">
-                    <span>ابدأ الآن</span>
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
-                </button>
+                <div class="card" style="cursor: pointer;" onclick="showToast('تم اختيار حساب صيدلية')">
+                    <div class="flex-row">
+                        <div style="display: flex; gap: 12px; align-items: center;">
+                            <div style="width: 40px; height: 40px; background: var(--border); color: var(--text-main); border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center;">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h12v6H6zM6 8h12v14H6z"/></svg>
+                            </div>
+                            <div>
+                                <h4 style="font-size: 16px; font-weight: 700;">صيدلية</h4>
+                                <p class="text-muted">أسعار جملة ومتابعة الأدوية والمستهلكات</p>
+                            </div>
+                        </div>
+                        <input type="radio" />
+                    </div>
+                </div>
+
+                <div class="card" style="cursor: pointer;" onclick="showToast('تم اختيار حساب مستشفى')">
+                    <div class="flex-row">
+                        <div style="display: flex; gap: 12px; align-items: center;">
+                            <div style="width: 40px; height: 40px; background: var(--border); color: var(--text-main); border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center;">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l8-4 8 4v14M8 11h2M14 11h2M8 15h2M14 15h2"/></svg>
+                            </div>
+                            <div>
+                                <h4 style="font-size: 16px; font-weight: 700;">مستشفى أو مركز طبي</h4>
+                                <p class="text-muted">طلبات كبرى وعروض أسعار مخصصة</p>
+                            </div>
+                        </div>
+                        <input type="radio" />
+                    </div>
+                </div>
+
+                <div class="input-group mt-16">
+                    <label class="input-label">اسم المنشأة الطبية</label>
+                    <input type="text" class="text-input" value="صيدلية النيل الكبرى" />
+                </div>
+
+                <button class="btn-primary mt-16" onclick="switchScreen('home')">حفظ والدخول للرئيسية</button>
             </div>
         </div>
 
-        <!-- ================= شاشة 2.1: التحقق من رمز OTP ================= -->
-        <div id="screen-otpVerify" class="screen-view fullscreen">
-            <div style="padding: 24px; display: flex; flex-direction: column; justify-content: space-between; height: 100%;">
-                <div>
-                    <div style="margin-top: 40px; margin-bottom: 24px; text-align: center;">
-                        <div style="width: 72px; height: 72px; background: var(--primary-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; color: var(--primary);">
-                            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                        </div>
-                        <h2 style="font-size: 24px; font-weight: 800; margin-bottom: 8px;">أدخل رمز التحقق OTP</h2>
-                        <p style="font-size: 14px; color: var(--text-muted);">تم إرسال رمز مكون من 4 أرقام إلى بريدك الإلكتروني ahmed@clinic.sd</p>
-                    </div>
-
-                    <div style="display: flex; gap: 12px; justify-content: center; margin-bottom: 24px;" dir="ltr">
-                        <input type="text" maxlength="1" class="input-field" style="width: 60px; height: 60px; text-align: center; font-size: 24px; font-weight: 800;" placeholder="-">
-                        <input type="text" maxlength="1" class="input-field" style="width: 60px; height: 60px; text-align: center; font-size: 24px; font-weight: 800;" placeholder="-">
-                        <input type="text" maxlength="1" class="input-field" style="width: 60px; height: 60px; text-align: center; font-size: 24px; font-weight: 800;" placeholder="-">
-                        <input type="text" maxlength="1" class="input-field" style="width: 60px; height: 60px; text-align: center; font-size: 24px; font-weight: 800;" placeholder="-">
-                    </div>
-
-                    <div style="text-align: center; margin-bottom: 24px;">
-                        <span style="font-size: 13px; color: var(--text-muted);">لم تستلم الرمز؟ </span>
-                        <a href="#" onclick="alert('تم إعادة إرسال الرمز بنجاح'); return false;" style="font-size: 13px; color: var(--primary); font-weight: 700; text-decoration: none;">إعادة الإرسال (59ث)</a>
-                    </div>
+        <!-- ================= SCREEN 5: HOME ================= -->
+        <div id="screen-home" class="view-screen">
+            <!-- App Bar with Barcode Scanner -->
+            <div class="app-bar">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <div style="width: 32px; height: 32px; background: var(--primary); color: #fff; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 800;">D</div>
+                    <span class="app-bar-title">DMC</span>
                 </div>
-
-                <button class="btn-primary" onclick="switchScreen('accountType')">
-                    <span>تحكيد وتفعيل الحساب</span>
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+                <button class="icon-btn" onclick="showToast('جاري فتح ماسح الباركود...')">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5v14M7 5v14M11 5v14M15 5v14M19 5v14M2 5h20M2 19h20"/></svg>
                 </button>
             </div>
-        </div>
 
-        <!-- ================= شاشة 2: تسجيل الدخول والإنشاء (Auth & OTP) ================= -->
-        <div id="screen-auth" class="screen-view fullscreen">
-            <div style="padding: 24px; display: flex; flex-direction: column; justify-content: space-between; height: 100%;">
-                <div>
-                    <div style="margin-top: 30px; margin-bottom: 24px;">
-                        <h2 style="font-size: 24px; font-weight: 800; margin-bottom: 8px;">مرحباً بك في DMC</h2>
-                        <p style="font-size: 14px; color: var(--text-muted);">سجل الدخول أو أنشئ حساباً جديداً للطلب والمتابعة</p>
-                    </div>
-
-                    <div class="input-group">
-                        <label>الاسم الكامل</label>
-                        <input type="text" class="input-field" placeholder="د. أحمد محمد" value="د. أحمد محمد">
-                    </div>
-
-                    <div class="input-group">
-                        <label>رقم الهاتف</label>
-                        <input type="tel" class="input-field" placeholder="0912345678" value="0912345678">
-                    </div>
-
-                    <div class="input-group">
-                        <label>البريد الإلكتروني</label>
-                        <input type="email" class="input-field" placeholder="name@domain.com" value="ahmed@clinic.sd">
-                    </div>
-
-                    <div class="input-group">
-                        <label>كلمة المرور</label>
-                        <input type="password" class="input-field" placeholder="••••••••" value="12345678">
-                    </div>
-
-                    <div style="background: var(--primary-light); padding: 12px; border-radius: var(--radius-sm); margin-top: 12px; display: flex; align-items: center; gap: 10px;">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-                        <span style="font-size: 13px; color: var(--primary); font-weight: 600;">سيتم إرسال رمز تحقق OTP إلى بريدك الإلكتروني.</span>
-                    </div>
+            <!-- Search Bar -->
+            <div class="search-bar-container">
+                <div class="search-box">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-muted)"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                    <input type="text" class="search-input" placeholder="ابحث عن معدة أو مستهلك..." />
                 </div>
-
-                <button class="btn-primary" onclick="switchScreen('otpVerify')">
-                    <span>متابعة وإرسال رمز التحقق</span>
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
-                </button>
             </div>
-        </div>
 
-        <!-- ================= شاشة 3: اختيار نوع الحساب (Account Type) ================= -->
-        <div id="screen-accountType" class="screen-view fullscreen">
-            <div style="padding: 24px; display: flex; flex-direction: column; height: 100%;">
-                <div style="margin-top: 20px; margin-bottom: 24px;">
-                    <h2 style="font-size: 22px; font-weight: 800; margin-bottom: 6px;">اختر نوع الحساب</h2>
-                    <p style="font-size: 14px; color: var(--text-muted);">حدد طبيعة نشاطك للحصول على الأسعار والعروض المناسبة (مفرق وجملة)</p>
-                </div>
-
-                <div style="display: flex; flex-direction: column; gap: 12px; flex: 1;">
-                    <div onclick="selectAccountType(this)" class="card" style="display: flex; align-items: center; gap: 16px; cursor: pointer; border: 2px solid var(--primary);">
-                        <div style="width: 48px; height: 48px; background: var(--primary-light); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--primary);">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                        </div>
-                        <div>
-                            <h4 style="font-size: 16px; font-weight: 700;">فرد / طبيب</h4>
-                            <p style="font-size: 13px; color: var(--text-muted);">طلب عيادة خاصة أو استخدام شخصي</p>
-                        </div>
-                    </div>
-
-                    <div onclick="selectAccountType(this)" class="card" style="display: flex; align-items: center; gap: 16px; cursor: pointer; border: 1px solid var(--border);">
-                        <div style="width: 48px; height: 48px; background: var(--accent-light); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--accent);">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-                        </div>
-                        <div>
-                            <h4 style="font-size: 16px; font-weight: 700;">صيدلية</h4>
-                            <p style="font-size: 13px; color: var(--text-muted);">أسعار خاصة ومستهلكات دوائية</p>
-                        </div>
-                    </div>
-
-                    <div onclick="selectAccountType(this)" class="card" style="display: flex; align-items: center; gap: 16px; cursor: pointer; border: 1px solid var(--border);">
-                        <div style="width: 48px; height: 48px; background: rgba(245, 158, 11, 0.15); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--warning);">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-                        </div>
-                        <div>
-                            <h4 style="font-size: 16px; font-weight: 700;">مستشفى أو مركز طبي</h4>
-                            <p style="font-size: 13px; color: var(--text-muted);">توريدات كبرى ومعدات جراحية ومختبرات</p>
-                        </div>
-                    </div>
-                </div>
-
-                <button class="btn-primary" onclick="switchScreen('home')" style="margin-top: 16px;">
-                    <span>تأكيد والدخول للرئيسية</span>
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
-                </button>
-            </div>
-        </div>
-
-        <!-- ================= شاشة 4: الرئيسية (Home) ================= -->
-        <div id="screen-home" class="screen-view active">
-            <!-- الهيدر العلوي -->
-            <div style="padding: 16px; background: var(--surface); display: flex; align-items: center; justify-content: between; gap: 12px; border-bottom: 1px solid var(--border);">
-                <div style="display: flex; align-items: center; gap: 12px; flex: 1;">
-                    <div style="width: 40px; height: 40px; background: var(--primary-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--primary); font-weight: 800;">DMC</div>
+            <!-- Banners Carousel -->
+            <div class="banner-carousel">
+                <div class="banner-card">
                     <div>
-                        <span style="font-size: 12px; color: var(--text-muted);">مرحباً بك،</span>
-                        <h3 style="font-size: 15px; font-weight: 700;">د. أحمد محمد</h3>
+                        <span class="badge" style="background:rgba(255,255,255,0.2); color:#fff;">عروض الأسبوع</span>
+                        <h3 style="font-size: 18px; font-weight: 800; margin-top: 8px;">خصومات على المستهلكات الطبية</h3>
+                    </div>
+                    <p style="font-size: 13px; opacity: 0.9;">وفر حتى 25% على طلبات الجملة للصيدليات والمراكز.</p>
+                </div>
+                <div class="banner-card" style="background: linear-gradient(135deg, #0F766E, #14B8A6);">
+                    <div>
+                        <span class="badge" style="background:rgba(255,255,255,0.2); color:#fff;">جديد DMC</span>
+                        <h3 style="font-size: 18px; font-weight: 800; margin-top: 8px;">أحدث أجهزة المختبرات والأسنان</h3>
+                    </div>
+                    <p style="font-size: 13px; opacity: 0.9;">ضمان شامل وتوصيل سريع لكافة ولايات السودان.</p>
+                </div>
+            </div>
+
+            <!-- Categories Quick Grid -->
+            <div style="padding: 0 16px; margin-top: 8px;">
+                <div class="flex-row" style="margin-bottom: 12px;">
+                    <h3 style="font-size: 16px; font-weight: 700;">الأقسام الطبية</h3>
+                    <span style="color: var(--primary); font-size: 13px; font-weight: 600; cursor: pointer;" onclick="switchScreen('categories')">عرض الكل</span>
+                </div>
+                <div class="categories-grid">
+                    <div class="category-item" onclick="switchScreen('categories')">
+                        <div class="category-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/></svg>
+                        </div>
+                        <span class="category-title">مستهلكات</span>
+                    </div>
+                    <div class="category-item" onclick="switchScreen('categories')">
+                        <div class="category-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/></svg>
+                        </div>
+                        <span class="category-title">معدات</span>
+                    </div>
+                    <div class="category-item" onclick="switchScreen('categories')">
+                        <div class="category-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                        </div>
+                        <span class="category-title">مختبر</span>
+                    </div>
+                    <div class="category-item" onclick="switchScreen('categories')">
+                        <div class="category-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2Z"/></svg>
+                        </div>
+                        <span class="category-title">أسنان</span>
                     </div>
                 </div>
-                <button class="icon-btn" onclick="switchScreen('notifications')" style="position: relative;">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-                    <span style="position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; background: var(--error); border-radius: 50%;"></span>
+            </div>
+
+            <!-- Most Demanded Grid -->
+            <div style="padding: 0 16px; margin-top: 20px; margin-bottom: 20px;">
+                <div class="flex-row" style="margin-bottom: 12px;">
+                    <h3 style="font-size: 16px; font-weight: 700;">الأكثر طلباً</h3>
+                </div>
+                <div class="product-grid" style="padding: 0;">
+                    <div class="product-card" onclick="switchScreen('productDetails')">
+                        <div class="product-thumb">💉</div>
+                        <div>
+                            <span class="badge badge-success">متوفر</span>
+                            <h4 style="font-size: 14px; font-weight: 700; margin-top: 4px;">سرنجات طبية 5cc (علبة 100)</h4>
+                        </div>
+                        <div class="flex-row">
+                            <span style="font-size: 15px; font-weight: 800; color: var(--primary);">جنيه 14,500</span>
+                            <button class="icon-btn" style="width:32px; height:32px; background:var(--primary); color:#fff;" onclick="event.stopPropagation(); showToast('تمت الإضافة للسلة')">+</button>
+                        </div>
+                    </div>
+                    <div class="product-card" onclick="switchScreen('productDetails')">
+                        <div class="product-thumb">🩺</div>
+                        <div>
+                            <span class="badge badge-warning">كمية محدودة</span>
+                            <h4 style="font-size: 14px; font-weight: 700; margin-top: 4px;">سماعة طبيب رقمية متطورة</h4>
+                        </div>
+                        <div class="flex-row">
+                            <span style="font-size: 15px; font-weight: 800; color: var(--primary);">جنيه 85,000</span>
+                            <button class="icon-btn" style="width:32px; height:32px; background:var(--primary); color:#fff;" onclick="event.stopPropagation(); showToast('تمت الإضافة للسلة')">+</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Navigation -->
+            <div class="bottom-nav">
+                <button class="nav-item active" onclick="switchScreen('home')">
+                    <div class="nav-pill-bg">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                    </div>
+                    <span>الرئيسية</span>
+                </button>
+                <button class="nav-item" onclick="switchScreen('categories')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                    <span>الأقسام</span>
+                </button>
+                <button class="nav-item" onclick="switchScreen('cart')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                    <span>السلة</span>
+                </button>
+                <button class="nav-item" onclick="switchScreen('orders')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                    <span>الطلبات</span>
+                </button>
+                <button class="nav-item" onclick="switchScreen('account')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    <span>حسابي</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= SCREEN 6: CATEGORIES & PRODUCTS ================= -->
+        <div id="screen-categories" class="view-screen">
+            <div class="app-bar">
+                <button class="icon-btn" onclick="switchScreen('home')">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+                <span class="app-bar-title">الأقسام والمنتجات</span>
+                <div style="width: 40px;"></div>
+            </div>
+            
+            <!-- Filters Row -->
+            <div style="padding: 12px 16px; background: var(--surface); display: flex; gap: 8px; overflow-x: auto; border-bottom: 1px solid var(--border);">
+                <span class="badge badge-primary" style="padding: 6px 14px; cursor: pointer;">الكل</span>
+                <span class="badge" style="padding: 6px 14px; background: var(--bg-main); color: var(--text-main); cursor: pointer;">مستهلكات</span>
+                <span class="badge" style="padding: 6px 14px; background: var(--bg-main); color: var(--text-main); cursor: pointer;">مختبر</span>
+                <span class="badge" style="padding: 6px 14px; background: var(--bg-main); color: var(--text-main); cursor: pointer;">أسنان</span>
+                <span class="badge" style="padding: 6px 14px; background: var(--bg-main); color: var(--text-main); cursor: pointer;">جراحة</span>
+            </div>
+
+            <div class="product-grid">
+                <div class="product-card" onclick="switchScreen('productDetails')">
+                    <div class="product-thumb">🧪</div>
+                    <div>
+                        <span class="badge badge-success">متوفر</span>
+                        <h4 style="font-size: 14px; font-weight: 700; margin-top: 4px;">محلول ملحي معقم 500مل</h4>
+                    </div>
+                    <div class="flex-row">
+                        <span style="font-size: 15px; font-weight: 800; color: var(--primary);">جنيه 3,200</span>
+                        <button class="icon-btn" style="width:32px; height:32px; background:var(--primary); color:#fff;" onclick="event.stopPropagation(); showToast('تمت الإضافة للسلة')">+</button>
+                    </div>
+                </div>
+                <div class="product-card" onclick="switchScreen('productDetails')">
+                    <div class="product-thumb">🩺</div>
+                    <div>
+                        <span class="badge badge-success">متوفر</span>
+                        <h4 style="font-size: 14px; font-weight: 700; margin-top: 4px;">جهاز قياس ضغط الدم المعتمد</h4>
+                    </div>
+                    <div class="flex-row">
+                        <span style="font-size: 15px; font-weight: 800; color: var(--primary);">جنيه 45,000</span>
+                        <button class="icon-btn" style="width:32px; height:32px; background:var(--primary); color:#fff;" onclick="event.stopPropagation(); showToast('تمت الإضافة للسلة')">+</button>
+                    </div>
+                </div>
+                <div class="product-card" onclick="switchScreen('productDetails')">
+                    <div class="product-thumb">🩹</div>
+                    <div>
+                        <span class="badge badge-success">متوفر</span>
+                        <h4 style="font-size: 14px; font-weight: 700; margin-top: 4px;">شاش طبي معقم (كرتونة)</h4>
+                    </div>
+                    <div class="flex-row">
+                        <span style="font-size: 15px; font-weight: 800; color: var(--primary);">جنيه 28,000</span>
+                        <button class="icon-btn" style="width:32px; height:32px; background:var(--primary); color:#fff;" onclick="event.stopPropagation(); showToast('تمت الإضافة للسلة')">+</button>
+                    </div>
+                </div>
+                <div class="product-card" onclick="switchScreen('productDetails')">
+                    <div class="product-thumb">🦷</div>
+                    <div>
+                        <span class="badge badge-warning">كمية محدودة</span>
+                        <h4 style="font-size: 14px; font-weight: 700; margin-top: 4px;">مادة حشو أسنان ضوئية</h4>
+                    </div>
+                    <div class="flex-row">
+                        <span style="font-size: 15px; font-weight: 800; color: var(--primary);">جنيه 115,000</span>
+                        <button class="icon-btn" style="width:32px; height:32px; background:var(--primary); color:#fff;" onclick="event.stopPropagation(); showToast('تمت الإضافة للسلة')">+</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Navigation -->
+            <div class="bottom-nav">
+                <button class="nav-item" onclick="switchScreen('home')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                    <span>الرئيسية</span>
+                </button>
+                <button class="nav-item active" onclick="switchScreen('categories')">
+                    <div class="nav-pill-bg">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                    </div>
+                    <span>الأقسام</span>
+                </button>
+                <button class="nav-item" onclick="switchScreen('cart')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                    <span>السلة</span>
+                </button>
+                <button class="nav-item" onclick="switchScreen('orders')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                    <span>الطلبات</span>
+                </button>
+                <button class="nav-item" onclick="switchScreen('account')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    <span>حسابي</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= SCREEN 7: PRODUCT DETAILS ================= -->
+        <div id="screen-productDetails" class="view-screen">
+            <div class="app-bar">
+                <button class="icon-btn" onclick="switchScreen('home')">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+                <span class="app-bar-title">تفاصيل المنتج</span>
+                <button class="icon-btn" onclick="showToast('تمت الإضافة للمفضلة')">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
                 </button>
             </div>
 
-            <div style="padding: 16px; display: flex; flex-direction: column; gap: 20px;">
-                <!-- شريط البحث والباركود -->
-                <div style="display: flex; gap: 8px;">
-                    <div style="flex: 1; display: flex; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 0 12px; gap: 8px;">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-                        <input type="text" placeholder="ابحث عن المعدات، المستهلكات، الأدوية..." style="border: none; background: none; outline: none; width: 100%; font-size: 14px; color: var(--text-main); height: 44px;">
-                    </div>
-                    <button class="icon-btn" style="background: var(--primary); color: #fff; border-radius: var(--radius-md);" onclick="alert('جاري فتح قارئ الباركود للكاميرا...')">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z"/><path d="M7 7h3"/><path d="M7 11h3"/><path d="M7 15h3"/><path d="M14 7h3"/><path d="M14 11h3"/><path d="M14 15h3"/></svg>
-                    </button>
+            <div style="padding: 16px; display: flex; flex-direction: column; gap: 16px;">
+                <!-- Product Big Thumbnail -->
+                <div style="width: 100%; height: 200px; background: var(--surface); border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; font-size: 64px; border: 1px solid var(--border);">
+                    💉
                 </div>
 
-                <!-- بانر التخفيضات والعروض (يظهر فقط عند إضافته من تطبيق الإدارة) -->
-                <div id="admin-promo-banner" style="display: none; background: linear-gradient(135deg, var(--primary) 0%, #1E40AF); color: white; padding: 20px; border-radius: var(--radius-lg); position: relative; overflow: hidden;">
-                    <div style="max-width: 65%;">
-                        <span class="badge" style="background: rgba(255,255,255,0.2); color: #fff; margin-bottom: 8px;">عرض خاص من الإدارة</span>
-                        <h3 id="admin-promo-title" style="font-size: 18px; font-weight: 800; margin-bottom: 4px;">تخفيضات كبرى</h3>
-                        <p id="admin-promo-desc" style="font-size: 13px; opacity: 0.9; margin-bottom: 12px;">تابع أحدث العروض المضافة.</p>
-                        <button style="background: #fff; color: var(--primary); border: none; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 700; cursor: pointer;" onclick="switchScreen('catalog')">اطلب الآن</button>
-                    </div>
-                    <div style="position: absolute; left: -10px; bottom: -10px; opacity: 0.2;">
-                        <svg width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
-                    </div>
-                </div>
-
-                <!-- أقسام دائرية سريعة -->
                 <div>
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                        <h3 style="font-size: 16px; font-weight: 700;">الأقسام الطبية</h3>
-                        <span style="font-size: 13px; color: var(--primary); cursor: pointer;" onclick="switchScreen('catalog')">عرض الكل</span>
+                    <div class="flex-row" style="margin-bottom: 6px;">
+                        <span class="badge badge-success">متوفر في المخزون</span>
+                        <span class="text-muted">رقم التشغيلة: #DMC-8921</span>
                     </div>
-                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; text-align: center;">
-                        <div onclick="switchScreen('catalog')" style="cursor: pointer;">
-                            <div style="width: 60px; height: 60px; background: var(--primary-light); border-radius: 50%; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; color: var(--primary);">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-                            </div>
-                            <span style="font-size: 12px; font-weight: 600;">معدات</span>
-                        </div>
-                        <div onclick="switchScreen('catalog')" style="cursor: pointer;">
-                            <div style="width: 60px; height: 60px; background: var(--accent-light); border-radius: 50%; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; color: var(--accent);">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7h-7m-3 0H3m14 10h-7m-3 0H3M17 3v18M7 3v18"/></svg>
-                            </div>
-                            <span style="font-size: 12px; font-weight: 600;">مستهلكات</span>
-                        </div>
-                        <div onclick="switchScreen('catalog')" style="cursor: pointer;">
-                            <div style="width: 60px; height: 60px; background: rgba(245, 158, 11, 0.15); border-radius: 50%; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; color: var(--warning);">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 14.83 4.24 4.24"/></svg>
-                            </div>
-                            <span style="font-size: 12px; font-weight: 600;">مختبر</span>
-                        </div>
-                        <div onclick="switchScreen('catalog')" style="cursor: pointer;">
-                            <div style="width: 60px; height: 60px; background: rgba(16, 185, 129, 0.15); border-radius: 50%; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; color: var(--success);">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-0.5-0.5Z"/></svg>
-                            </div>
-                            <span style="font-size: 12px; font-weight: 600;">أسنان</span>
-                        </div>
+                    <h2 style="font-size: 20px; font-weight: 800;">سرنجات طبية 5cc (علبة 100 قطعة)</h2>
+                    <p style="font-size: 22px; font-weight: 800; color: var(--primary); margin-top: 8px;">جنيه 14,500</p>
+                </div>
+
+                <div class="card">
+                    <h4 style="font-size: 15px; font-weight: 700; margin-bottom: 8px;">المواصفات الفنية وشهادات الجودة</h4>
+                    <p class="text-muted" style="line-height: 1.6;">سرنجات معقمة ذات للاستعمال لمرة واحدة، حاصلة على شهادة الأيزو ISO 13485 ومعتمدة من وزارة الصحة الاتحادية. إبرة حادة مطلية بالسيليكون لحقن بدون ألم.</p>
+                </div>
+
+                <div class="flex-row" style="background: var(--surface); padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--border);">
+                    <span style="font-weight: 600;">الكمية المطلوبة</span>
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <button class="icon-btn" style="width:32px; height:32px; background:var(--bg-main);" onclick="showToast('تم تقليل الكمية')">-</button>
+                        <span style="font-weight: 700; font-size: 16px;">1</span>
+                        <button class="icon-btn" style="width:32px; height:32px; background:var(--primary); color:#fff;" onclick="showToast('تم زيادة الكمية')">+</button>
                     </div>
                 </div>
 
-                <!-- الأكثر طلباً -->
-                <div>
-                    <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 12px;">الأكثر طلباً</h3>
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-                        <div class="card" onclick="switchScreen('productDetails')" style="cursor: pointer; padding: 12px;">
-                            <div style="background: var(--primary-light); height: 120px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; color: var(--primary); overflow: hidden; border: 1px solid var(--border);"><img src="https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=300&q=80" alt="Product" style="width: 100%; height: 100%; object-fit: cover;"></div>
-                            <span class="badge badge-success" style="font-size: 10px; margin-bottom: 4px;">متوفر بالمخزون</span>
-                            <h4 style="font-size: 14px; font-weight: 700; margin-bottom: 4px;">جهاز قياس ضغط رقمي</h4>
-                            <div style="display: flex; justify-content: space-between; align-items: center;">
-                                <span style="font-size: 13px; font-weight: 800; color: var(--primary);">45,000 ج.س</span>
-                                <button style="background: var(--primary); color: white; border: none; width: 28px; height: 28px; border-radius: 50%; font-size: 16px; cursor: pointer;">+</button>
-                            </div>
-                        </div>
-
-                        <div class="card" onclick="switchScreen('productDetails')" style="cursor: pointer; padding: 12px;">
-                            <div style="background: var(--primary-light); height: 120px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; color: var(--primary); overflow: hidden; border: 1px solid var(--border);"><img src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=300&q=80" alt="Product" style="width: 100%; height: 100%; object-fit: cover;"></div>
-                            <span class="badge badge-primary" style="font-size: 10px; margin-bottom: 4px;">وصل حديثاً</span>
-                            <h4 style="font-size: 14px; font-weight: 700; margin-bottom: 4px;">مستحضرات تعقيم جراحي</h4>
-                            <div style="display: flex; justify-content: space-between; align-items: center;">
-                                <span style="font-size: 13px; font-weight: 800; color: var(--primary);">12,500 ج.س</span>
-                                <button style="background: var(--primary); color: white; border: none; width: 28px; height: 28px; border-radius: 50%; font-size: 16px; cursor: pointer;">+</button>
-                            </div>
-                        </div>
-                    </div>
+                <div style="display: flex; gap: 12px; margin-top: 12px;">
+                    <button class="btn-secondary" onclick="showToast('تم إرسال طلب عرض سعر للإدارة')">اطلب عرض سعر</button>
+                    <button class="btn-primary" onclick="switchScreen('cart')">أضف للسلة</button>
                 </div>
             </div>
         </div>
 
-        <!-- ================= شاشة 5: الأقسام والمنتجات (Catalog & Filters) ================= -->
-        <div id="screen-catalog" class="screen-view">
+        <!-- ================= SCREEN 8: CART & CHECKOUT ================= -->
+        <div id="screen-cart" class="view-screen">
             <div class="app-bar">
-                <button class="icon-btn" onclick="switchScreen('home')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></button>
-                <h2>قائمة المنتجات والأقسام</h2>
-                <button class="icon-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg></button>
+                <button class="icon-btn" onclick="switchScreen('home')">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+                <span class="app-bar-title">السلة وتأكيد الطلب</span>
+                <div style="width: 40px;"></div>
             </div>
 
             <div style="padding: 16px; display: flex; flex-direction: column; gap: 16px;">
-                <!-- شرائط الفلترة بالقسم -->
-                <div style="display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;">
-                    <button style="background: var(--primary); color: white; border: none; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; white-space: nowrap;">الكل</button>
-                    <button style="background: var(--surface); border: 1px solid var(--border); color: var(--text-main); padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; white-space: nowrap;">معدات طبية</button>
-                    <button style="background: var(--surface); border: 1px solid var(--border); color: var(--text-main); padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; white-space: nowrap;">مستهلكات</button>
-                    <button style="background: var(--surface); border: 1px solid var(--border); color: var(--text-main); padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; white-space: nowrap;">مختبرات</button>
-                    <button style="background: var(--surface); border: 1px solid var(--border); color: var(--text-main); padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; white-space: nowrap;">جراحة</button>
-                </div>
-
-                <!-- شبكة المنتجات -->
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-                    <div class="card" onclick="switchScreen('productDetails')" style="cursor: pointer; padding: 12px;">
-                        <div style="background: var(--bg); height: 110px; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; color: var(--text-muted);">
-                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                <!-- Cart Item -->
+                <div class="card flex-row">
+                    <div style="display: flex; gap: 12px; align-items: center;">
+                        <div style="width: 50px; height: 50px; background: var(--bg-main); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 24px;">💉</div>
+                        <div>
+                            <h4 style="font-size: 14px; font-weight: 700;">سرنجات طبية 5cc</h4>
+                            <p style="font-size: 13px; color: var(--primary); font-weight: 700;">جنيه 14,500</p>
                         </div>
-                        <span class="badge badge-success" style="font-size: 10px; margin-bottom: 4px;">مخزون: 120</span>
-                        <h4 style="font-size: 14px; font-weight: 700; margin-bottom: 4px;">جهاز شفط سوائل طبي</h4>
-                        <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">تشغيلة: #BRP-992</p>
-                        <div style="display: flex; justify-content: space-between; align-items: center;">
-                            <div>
-                                <span style="font-size: 12px; font-weight: 800; color: var(--primary);">مفرق: 250$</span><br>
-                                <span style="font-size: 10px; color: var(--accent);">جملة: 220$</span>
-                            </div>
-                            <button style="background: var(--primary); color: white; border: none; width: 32px; height: 32px; border-radius: 8px; font-size: 16px; cursor: pointer;">+</button>
-                        </div>
-                    </div>
-
-                    <div class="card" onclick="switchScreen('productDetails')" style="cursor: pointer; padding: 12px;">
-                        <div style="background: var(--bg); height: 110px; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; color: var(--text-muted);">
-                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-0.5-0.5Z"/></svg>
-                        </div>
-                        <span class="badge badge-warning" style="font-size: 10px; margin-bottom: 4px;">مخزون: 45</span>
-                        <h4 style="font-size: 14px; font-weight: 700; margin-bottom: 4px;">مجموعة محاليل وريدية</h4>
-                        <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">انتهاء: 2026/08</p>
-                        <div style="display: flex; justify-content: space-between; align-items: center;">
-                            <div>
-                                <span style="font-size: 12px; font-weight: 800; color: var(--primary);">مفرق: 45$</span><br>
-                                <span style="font-size: 10px; color: var(--accent);">جملة: 38$</span>
-                            </div>
-                            <button style="background: var(--primary); color: white; border: none; width: 32px; height: 32px; border-radius: 8px; font-size: 16px; cursor: pointer;">+</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- ================= شاشة 6: صفحة تفاصيل المنتج (Product Details) ================= -->
-        <div id="screen-productDetails" class="screen-view">
-            <div class="app-bar">
-                <button class="icon-btn" onclick="switchScreen('catalog')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></button>
-                <h2>تفاصيل المنتج</h2>
-                <button class="icon-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button>
-            </div>
-
-            <div style="padding: 16px; display: flex; flex-direction: column; gap: 16px;">
-                <!-- صورة المنتج البارزة -->
-                <div style="background: var(--surface); border-radius: var(--radius-lg); height: 220px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); position: relative;">
-                    <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-                    <span class="badge badge-success" style="position: absolute; top: 12px; right: 12px;">شهادة جودة ISO</span>
-                </div>
-
-                <div>
-                    <span style="font-size: 12px; color: var(--accent); font-weight: 700;">المعدات الطبية الحديثة</span>
-                    <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 6px;">جهاز مراقبة العلامات الحيوية للمريض</h2>
-                    <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 12px;">جهاز عالي الدقة لقياس النبض، ضغط الدم، والأكسجين مع شاشة ملونة وتنبيهات صوتية فورية.</p>
-
-                    <!-- الأسعار مفرق وجملة -->
-                    <div style="display: flex; gap: 12px; margin-bottom: 16px;">
-                        <div class="card" style="flex: 1; padding: 10px; background: var(--primary-light); border: none;">
-                            <span style="font-size: 11px; color: var(--primary); font-weight: 700;">سعر المفرق</span>
-                            <h3 style="font-size: 16px; font-weight: 800; color: var(--primary);">450,000 ج.س <span style="font-size: 11px;">(350$)</span></h3>
-                        </div>
-                        <div class="card" style="flex: 1; padding: 10px; background: var(--accent-light); border: none;">
-                            <span style="font-size: 11px; color: var(--accent); font-weight: 700;">سعر الجملة (للمستشفيات)</span>
-                            <h3 style="font-size: 16px; font-weight: 800; color: var(--accent);">400,000 ج.س <span style="font-size: 11px;">(300$)</span></h3>
-                        </div>
-                    </div>
-
-                    <!-- مواصفات وتفاصيل التشغيلة -->
-                    <div class="card" style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; font-size: 13px;">
-                        <div style="display: flex; justify-content: between;"><span style="color: var(--text-muted);">رقم التشغيلة:</span> <strong style="font-weight: 700;">#DMC-2024-88</strong></div>
-                        <div style="display: flex; justify-content: between;"><span style="color: var(--text-muted);">تاريخ الانتهاء:</span> <strong style="font-weight: 700;">غير محدود (صيانة دورية)</strong></div>
-                        <div style="display: flex; justify-content: between;"><span style="color: var(--text-muted);">حالة المخزون:</span> <strong style="font-weight: 700; color: var(--success);">متوفر (15 وحدة متاحة)</strong></div>
-                    </div>
-
-                    <!-- أزرار الإجراءات -->
-                    <div style="display: flex; gap: 12px;">
-                        <button class="btn-outline" style="flex: 1;" onclick="alert('تم إرسال طلب عرض سعر للإدارة بنجاح')">طلب عرض سعر</button>
-                        <button class="btn-primary" style="flex: 1;" onclick="switchScreen('cart')">أضف للسلة</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- ================= شاشة 7: السلة والدفع (Cart & Checkout) ================= -->
-        <div id="screen-cart" class="screen-view">
-            <div class="app-bar">
-                <button class="icon-btn" onclick="switchScreen('catalog')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></button>
-                <h2>سلة الطلبات والدفع</h2>
-                <span></span>
-            </div>
-
-            <div style="padding: 16px; display: flex; flex-direction: column; gap: 16px;">
-                <!-- منتجات السلة -->
-                <div class="card" style="display: flex; gap: 12px; align-items: center;">
-                    <div style="width: 60px; height: 60px; background: var(--bg); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--primary);">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-                    </div>
-                    <div style="flex: 1;">
-                        <h4 style="font-size: 14px; font-weight: 700;">جهاز مراقبة العلامات الحيوية</h4>
-                        <span style="font-size: 12px; color: var(--primary); font-weight: 700;">450,000 ج.س</span>
                     </div>
                     <div style="display: flex; align-items: center; gap: 8px;">
-                        <button style="width: 28px; height: 28px; border: 1px solid var(--border); background: var(--surface); border-radius: 6px; cursor: pointer;">-</button>
-                        <span style="font-size: 14px; font-weight: 700;">1</span>
-                        <button style="width: 28px; height: 28px; border: 1px solid var(--border); background: var(--surface); border-radius: 6px; cursor: pointer;">+</button>
+                        <span style="font-weight: 700;">× 2</span>
+                        <button class="icon-btn" style="color:var(--error);" onclick="showToast('تم حذف المنتج')">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                        </button>
                     </div>
                 </div>
 
-                <!-- كوبون الخصم -->
-                <div style="display: flex; gap: 8px;">
-                    <input type="text" class="input-field" placeholder="كود الخصم (مثال: DMC2024)" style="margin: 0; height: 44px;">
-                    <button style="background: var(--accent); color: #0F172A; border: none; padding: 0 16px; border-radius: var(--radius-md); font-weight: 700; cursor: pointer;">تطبيق</button>
-                </div>
-
-                <!-- اختيار منطقة التوصيل -->
-                <div class="input-group" style="margin: 0;">
-                    <label>منطقة التوصيل (تُضاف آلياً)</label>
-                    <select class="input-field" style="height: 44px;">
-                        <option>بربر - شمال مستشفى بربر (التوصيل: مجاني)</option>
-                        <option>عطبرة (+ 10,000 ج.س)</option>
-                        <option>الدامر (+ 15,000 ج.س)</option>
-                        <option>أبو حمد (+ 25,000 ج.س)</option>
-                        <option>شندي (+ 20,000 ج.س)</option>
+                <!-- Delivery Region Selector -->
+                <div class="input-group">
+                    <label class="input-label">منطقة التوصيل</label>
+                    <select class="text-input">
+                        <option>عطبرة (رسوم التوصيل: جنيه 2,500)</option>
+                        <option>الدامر (رسوم التوصيل: جنيه 3,000)</option>
+                        <option>أبو حمد (رسوم التوصيل: جنيه 6,000)</option>
+                        <option>شندي (رسوم التوصيل: جنيه 4,000)</option>
                     </select>
                 </div>
 
-                <!-- طرق الدفع -->
-                <div>
-                    <label style="font-size: 14px; font-weight: 600; display: block; margin-bottom: 8px;">طريقة الدفع</label>
-                    <div style="display: grid; grid-template-columns: 1fr; gap: 8px;">
-                        <div class="card" style="padding: 12px; text-align: center; border: 2px solid var(--primary); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><path d="M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M16 3H8a2 2 0 0 0-2 2v2h12V5a2 2 0 0 0-2-2z"/></svg>
-                            <span style="font-size: 14px; font-weight: 700; color: var(--primary);">الدفع عند الاستلام فقط</span>
-                        </div>
+                <!-- Coupon -->
+                <div style="display: flex; gap: 8px;">
+                    <input type="text" class="text-input" placeholder="كوبون الخصم (اختياري)" />
+                    <button class="btn-secondary" style="width: 100px;" onclick="showToast('تم تطبيق الكوبون بنجاح')">تطبيق</button>
+                </div>
+
+                <!-- Payment Method -->
+                <div class="input-group">
+                    <label class="input-label">طريقة الدفع والتأكيد</label>
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;">
+                        <button class="btn-secondary" style="font-size: 13px; padding: 10px; background:var(--primary); color:#fff;" onclick="showToast('تم اختيار الدفع عند الاستلام')">الدفع عند الاستلام</button>
+                        <button class="btn-secondary" style="font-size: 13px; padding: 10px;" onclick="showToast('جاري الانتقال لواتساب الدفع...')">التواصل بالواتساب للدفع</button>
                     </div>
                 </div>
 
-                <!-- ملخص الفاتورة -->
-                <div class="card" style="display: flex; flex-direction: column; gap: 8px; font-size: 14px;">
-                    <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-muted);">إجمالي المنتجات:</span> <strong>450,000 ج.س</strong></div>
-                    <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-muted);">رسوم التوصيل (بربر):</span> <strong style="color: var(--success);">مجاناً</strong></div>
-                    <hr style="border: none; border-top: 1px solid var(--border); margin: 4px 0;">
-                    <div style="display: flex; justify-content: space-between; font-size: 16px;"><span style="font-weight: 700;">الإجمالي النهائي:</span> <strong style="color: var(--primary);">450,000 ج.س</strong></div>
+                <!-- Summary Bill -->
+                <div class="card" style="background: var(--surface); display: flex; flex-direction: column; gap: 8px;">
+                    <div class="flex-row" style="font-size: 14px;"><span class="text-muted">المجموع</span><span style="font-weight:700;">جنيه 29,000</span></div>
+                    <div class="flex-row" style="font-size: 14px;"><span class="text-muted">التوصيل (عطبرة)</span><span style="font-weight:700;">جنيه 2,500</span></div>
+                    <hr style="border:0; border-top:1px solid var(--border); margin:4px 0;">
+                    <div class="flex-row" style="font-size: 16px;"><span style="font-weight: 800;">الإجمالي الكلي</span><span style="font-weight: 800; color: var(--primary);">جنيه 31,500</span></div>
                 </div>
 
-                <button class="btn-primary" onclick="switchScreen('orders')">تأكيد وإرسال الطلب</button>
+                <button class="btn-primary" onclick="switchScreen('orders'); showToast('تم تأكيد الطلب بنجاح!');">تأكيد الطلب الآن</button>
+            </div>
+
+            <!-- Bottom Navigation -->
+            <div class="bottom-nav">
+                <button class="nav-item" onclick="switchScreen('home')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                    <span>الرئيسية</span>
+                </button>
+                <button class="nav-item" onclick="switchScreen('categories')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                    <span>الأقسام</span>
+                </button>
+                <button class="nav-item active" onclick="switchScreen('cart')">
+                    <div class="nav-pill-bg">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                    </div>
+                    <span>السلة</span>
+                </button>
+                <button class="nav-item" onclick="switchScreen('orders')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                    <span>الطلبات</span>
+                </button>
+                <button class="nav-item" onclick="switchScreen('account')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    <span>حسابي</span>
+                </button>
             </div>
         </div>
 
-        <!-- ================= شاشة 8: تتبع الطلبات والفاتورة (Orders & Tracking) ================= -->
-        <div id="screen-orders" class="screen-view">
+        <!-- ================= SCREEN 9: ORDERS & TRACKING ================= -->
+        <div id="screen-orders" class="view-screen">
             <div class="app-bar">
-                <button class="icon-btn" onclick="switchScreen('home')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></button>
-                <h2>تتبع الطلبات والفواتير</h2>
-                <span></span>
+                <span class="app-bar-title">طلباتي وتتبع الشحنات</span>
+                <button class="icon-btn" onclick="showToast('جاري تحديث الحالة...')">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.65-5.65"/></svg>
+                </button>
             </div>
 
             <div style="padding: 16px; display: flex; flex-direction: column; gap: 16px;">
-                <!-- بطاقة الطلب الحالي -->
+                <!-- Active Order Card -->
                 <div class="card">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                        <div>
-                            <span style="font-size: 12px; color: var(--text-muted);">رقم الطلب: #DMC-8942</span>
-                            <h4 style="font-size: 15px; font-weight: 700;">جهاز مراقبة العلامات الحيوية</h4>
-                        </div>
+                    <div class="flex-row" style="margin-bottom: 12px;">
+                        <span style="font-weight: 800;">طلب رقم #DMC-3042</span>
                         <span class="badge badge-warning">قيد التجهيز</span>
                     </div>
-
-                    <!-- خطوات التتبع -->
-                    <div style="display: flex; flex-direction: column; gap: 12px; margin: 16px 0; border-right: 2px solid var(--primary); padding-right: 12px;">
-                        <div style="display: flex; align-items: center; gap: 8px;">
-                            <span style="width: 10px; height: 10px; background: var(--primary); border-radius: 50%;"></span>
-                            <span style="font-size: 13px; font-weight: 700;">تم الاستلام بنجاح</span>
+                    <p class="text-muted" style="margin-bottom: 16px;">المنطقة: عطبرة | الإجمالي: جنيه 31,500</p>
+                    
+                    <!-- Timeline -->
+                    <div class="timeline">
+                        <div class="timeline-item completed">
+                            <div class="timeline-dot">✓</div>
+                            <div>
+                                <h4 style="font-size: 14px; font-weight: 700;">تم الاستلام</h4>
+                                <p class="text-muted" style="font-size: 12px;">تم استلام طلبك ومراجعته بنجاح</p>
+                            </div>
                         </div>
-                        <div style="display: flex; align-items: center; gap: 8px;">
-                            <span style="width: 10px; height: 10px; background: var(--primary); border-radius: 50%;"></span>
-                            <span style="font-size: 13px; font-weight: 700; color: var(--primary);">قيد التجهيز في المخزن الرئيسي</span>
+                        <div class="timeline-item active">
+                            <div class="timeline-dot">2</div>
+                            <div>
+                                <h4 style="font-size: 14px; font-weight: 700; color:var(--primary);">قيد التجهيز بالمخزن</h4>
+                                <p class="text-muted" style="font-size: 12px;">جاري تجهيز الأصناف وفحص التشغيلات</p>
+                            </div>
                         </div>
-                        <div style="display: flex; align-items: center; gap: 8px; opacity: 0.5;">
-                            <span style="width: 10px; height: 10px; background: var(--border); border-radius: 50%;"></span>
-                            <span style="font-size: 13px;">خرج للتوصيل (بربر - شمال مستشفى بربر)</span>
+                        <div class="timeline-item">
+                            <div class="timeline-dot">3</div>
+                            <div>
+                                <h4 style="font-size: 14px; font-weight: 700;">خرج للتوصيل</h4>
+                                <p class="text-muted" style="font-size: 12px;">في طريقه لمنشأتك الطبية</p>
+                            </div>
                         </div>
-                        <div style="display: flex; align-items: center; gap: 8px; opacity: 0.5;">
-                            <span style="width: 10px; height: 10px; background: var(--border); border-radius: 50%;"></span>
-                            <span style="font-size: 13px;">تم التسليم</span>
+                        <div class="timeline-item">
+                            <div class="timeline-dot">4</div>
+                            <div>
+                                <h4 style="font-size: 14px; font-weight: 700;">تم التسليم</h4>
+                                <p class="text-muted" style="font-size: 12px;">تم تسليم الطلب بنجاح</p>
+                            </div>
                         </div>
                     </div>
 
-                    <div style="display: flex; gap: 8px;">
-                        <button class="btn-outline" style="flex: 1; font-size: 13px; padding: 8px;" onclick="alert('جاري تحميل فاتورة PDF...')">تحميل فاتورة PDF</button>
-                        <button class="btn-primary" style="flex: 1; font-size: 13px; padding: 8px;" onclick="alert('تم إعادة الطلب بضغطة واحدة بنجاح')">إعادة الطلب</button>
+                    <div style="display: flex; gap: 8px; margin-top: 16px;">
+                        <button class="btn-secondary" onclick="showToast('تم تحميل فاتورة PDF')">فاتورة PDF</button>
+                        <button class="btn-primary" onclick="showToast('تمت إعادة الطلب بنجاح')">إعادة الطلب</button>
                     </div>
                 </div>
+            </div>
 
-                <!-- طلب سابق -->
-                <div class="card" style="opacity: 0.8;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                        <span style="font-size: 12px; color: var(--text-muted);">رقم الطلب: #DMC-8100</span>
-                        <span class="badge badge-success">تم التسليم</span>
+            <!-- Bottom Navigation -->
+            <div class="bottom-nav">
+                <button class="nav-item" onclick="switchScreen('home')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                    <span>الرئيسية</span>
+                </button>
+                <button class="nav-item" onclick="switchScreen('categories')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                    <span>الأقسام</span>
+                </button>
+                <button class="nav-item" onclick="switchScreen('cart')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                    <span>السلة</span>
+                </button>
+                <button class="nav-item active" onclick="switchScreen('orders')">
+                    <div class="nav-pill-bg">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
                     </div>
-                    <h4 style="font-size: 14px; font-weight: 700; margin-bottom: 4px;">مستحضرات تعقيم جراحي</h4>
-                    <span style="font-size: 12px; color: var(--text-muted);">تاريخ الطلب: 2024/10/12</span>
-                </div>
+                    <span>الطلبات</span>
+                </button>
+                <button class="nav-item" onclick="switchScreen('account')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    <span>حسابي</span>
+                </button>
             </div>
         </div>
 
-        <!-- ================= شاشة الإشعارات (Notifications Inbox) ================= -->
-        <div id="screen-notifications" class="screen-view">
+        <!-- ================= SCREEN 10: ACCOUNT & SETTINGS ================= -->
+        <div id="screen-account" class="view-screen">
             <div class="app-bar">
-                <button class="icon-btn" onclick="switchScreen('home')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></button>
-                <h2>صندوق الإشعارات</h2>
-                <span></span>
-            </div>
-
-            <div style="padding: 16px; display: flex; flex-direction: column; gap: 12px;">
-                <div class="card" style="border-right: 4px solid var(--primary);">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                        <h4 style="font-size: 14px; font-weight: 700;">تمت الموافقة على الطلب #DMC-8942</h4>
-                        <span style="font-size: 11px; color: var(--text-muted);">منذ ساعة</span>
-                    </div>
-                    <p style="font-size: 13px; color: var(--text-muted); line-height: 1.4;">تم تجهيز طلبك المكون من جهاز مراقبة العلامات الحيوية وسيتم تسليمه قريباً.</p>
-                </div>
-
-                <div class="card" style="opacity: 0.85;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                        <h4 style="font-size: 14px; font-weight: 700;">عرض خاص على مستهلكات المختبرات</h4>
-                        <span style="font-size: 11px; color: var(--text-muted);">أمس</span>
-                    </div>
-                    <p style="font-size: 13px; color: var(--text-muted); line-height: 1.4;">احصل على خصم 15% على جميع محاليل الفحص المخبري هذا الأسبوع.</p>
-                </div>
-
-                <div class="card" style="opacity: 0.85;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                        <h4 style="font-size: 14px; font-weight: 700;">تم تسليم الطلب #DMC-8100</h4>
-                        <span style="font-size: 11px; color: var(--text-muted);">منذ 3 أيام</span>
-                    </div>
-                    <p style="font-size: 13px; color: var(--text-muted); line-height: 1.4;">شكراً لتعاملك مع شركة دجلة الطبية DMC. نتمنى لك تجربة موفقة.</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- ================= شاشة 9: الحساب والمفضلة والمديونية والدعم (Profile & Settings) ================= -->
-        <div id="screen-profile" class="screen-view">
-            <div class="app-bar">
-                <button class="icon-btn" onclick="switchScreen('home')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></button>
-                <h2>حسابي والخدمات</h2>
-                <span></span>
+                <span class="app-bar-title">حسابي والمنشأة الطبية</span>
+                <button class="icon-btn" onclick="toggleDarkMode()" title="الوضع الليلي">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                </button>
             </div>
 
             <div style="padding: 16px; display: flex; flex-direction: column; gap: 16px;">
-                <!-- معلومات الحساب -->
-                <div class="card" style="display: flex; align-items: center; gap: 16px; background: linear-gradient(135deg, var(--primary) 0%, #1E40AF); color: white;">
-                    <div style="width: 60px; height: 60px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800;">د</div>
-                    <div>
-                        <h3 style="font-size: 18px; font-weight: 800;">د. أحمد محمد</h3>
-                        <p style="font-size: 13px; opacity: 0.9;">مستشفى أو مركز طبي</p>
-                        <p style="font-size: 11px; opacity: 0.8;">0119577230 - 01174381860</p>
-                    </div>
-                </div>
-
-                <!-- كشف الحساب والمديونية -->
-                <div class="card" style="background: var(--primary-light); border: none;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                        <span style="font-size: 13px; color: var(--primary); font-weight: 700;">المديونية الحالية (حساب آجل)</span>
-                        <span class="badge badge-success">الحد الائتماني آمن</span>
-                    </div>
-                    <h3 style="font-size: 22px; font-weight: 800; color: var(--primary);">0.00 ج.س</h3>
-                </div>
-
-                <!-- القوائم والروابط -->
-                <div class="card" style="display: flex; flex-direction: column; padding: 0;">
-                    <div style="padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); cursor: pointer;" onclick="alert('فتح قائمة المفضلة')">
-                        <div style="display: flex; align-items: center; gap: 12px; color: var(--text-main);">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-                            <span style="font-size: 14px; font-weight: 600;">المفضلة</span>
-                        </div>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
-                    </div>
-
-                    <div style="padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); cursor: pointer;" onclick="alert('إدارة العناوين (بربر - شمال مستشفى بربر)')">
-                        <div style="display: flex; align-items: center; gap: 12px; color: var(--text-main);">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                            <span style="font-size: 14px; font-weight: 600;">عناوين التوصيل (بربر - شمال المستشفى)</span>
-                        </div>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
-                    </div>
-
-                    <div style="padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); cursor: pointer;" onclick="window.open('https://wa.me/249119577230', '_blank')">
-                        <div style="display: flex; align-items: center; gap: 12px; color: var(--success);">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-                            <span style="font-size: 14px; font-weight: 600;">الدعم عبر واتساب (0119577230)</span>
-                        </div>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
-                    </div>
-
-                    <div style="padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; cursor: pointer;" onclick="switchScreen('welcome')">
-                        <div style="display: flex; align-items: center; gap: 12px; color: var(--error);">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-                            <span style="font-size: 14px; font-weight: 600;">تسجيل الخروج</span>
+                <!-- Profile Header -->
+                <div class="card flex-row" style="background: var(--primary-light); border-color: transparent;">
+                    <div style="display: flex; gap: 12px; align-items: center;">
+                        <div style="width: 56px; height: 56px; background: var(--primary); color: #fff; border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800;">ص</div>
+                        <div>
+                            <h3 style="font-size: 16px; font-weight: 800; color: var(--text-main);">صيدلية النيل الكبرى</h3>
+                            <p class="text-muted">+249 912345678 | صيدلية معتمدة</p>
                         </div>
                     </div>
                 </div>
+
+                <!-- Financial Statement Card -->
+                <div class="card">
+                    <div class="flex-row">
+                        <div>
+                            <span class="text-muted">الرصيد والمديونية</span>
+                            <h3 style="font-size: 20px; font-weight: 800; color: var(--error); margin-top: 4px;">جنيه 145,000</h3>
+                        </div>
+                        <button class="btn-secondary" style="width: auto; padding: 8px 16px;" onclick="showToast('جاري تحميل كشف الحساب...')">كشف الحساب</button>
+                    </div>
+                </div>
+
+                <!-- Menu Links -->
+                <div class="card" style="display: flex; flex-direction: column; gap: 12px; padding: 8px 16px;">
+                    <div class="flex-row" style="padding: 12px 0; border-bottom: 1px solid var(--border); cursor: pointer;" onclick="showToast('فتح المفضلة')">
+                        <span style="font-weight: 600;">المنتجات المفضلة</span>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+                    </div>
+                    <div class="flex-row" style="padding: 12px 0; border-bottom: 1px solid var(--border); cursor: pointer;" onclick="showToast('فتح عناوين التوصيل')">
+                        <span style="font-weight: 600;">إدارة عناوين التوصيل</span>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+                    </div>
+                    <div class="flex-row" style="padding: 12px 0; border-bottom: 1px solid var(--border); cursor: pointer;" onclick="showToast('فتح الدعم الفني عبر واتساب')">
+                        <span style="font-weight: 600;">الدعم الفني (واتساب / شات)</span>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+                    </div>
+                    <div class="flex-row" style="padding: 12px 0; cursor: pointer;" onclick="switchScreen('login')">
+                        <span style="font-weight: 600; color: var(--error);">تسجيل الخروج</span>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--error);"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Navigation -->
+            <div class="bottom-nav">
+                <button class="nav-item" onclick="switchScreen('home')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                    <span>الرئيسية</span>
+                </button>
+                <button class="nav-item" onclick="switchScreen('categories')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                    <span>الأقسام</span>
+                </button>
+                <button class="nav-item" onclick="switchScreen('cart')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                    <span>السلة</span>
+                </button>
+                <button class="nav-item" onclick="switchScreen('orders')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                    <span>الطلبات</span>
+                </button>
+                <button class="nav-item active" onclick="switchScreen('account')">
+                    <div class="nav-pill-bg">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    </div>
+                    <span>حسابي</span>
+                </button>
             </div>
         </div>
 
-        <!-- ================= شاشة الحالة الفارغة (Empty State) ================= -->
-        <div id="screen-emptyState" class="screen-view">
+        <!-- ================= SKELETON LOADING STATE ================= -->
+        <div id="screen-skeleton" class="view-screen">
             <div class="app-bar">
-                <button class="icon-btn" onclick="switchScreen('home')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></button>
-                <h2>المفضلة</h2>
-                <span></span>
+                <span class="app-bar-title">جاري التحميل...</span>
             </div>
-
-            <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; padding: 24px; text-align: center;">
-                <div style="width: 80px; height: 80px; background: var(--primary-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--primary); margin-bottom: 16px;">
-                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-                </div>
-                <h3 style="font-size: 18px; font-weight: 800; margin-bottom: 8px;">لا توجد منتجات في المفضلة</h3>
-                <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 24px; max-width: 260px;">تصفح أقسام المعدات والمستهلكات الطبية وأضف ما يعجبك هنا للرجوع إليه لاحقاً.</p>
-                <button class="btn-primary" style="width: auto; padding: 10px 24px;" onclick="switchScreen('catalog')">تصفح المنتجات الآن</button>
-            </div>
-        </div>
-
-        <!-- ================= شاشة جاري التحميل (Skeleton Loading) ================= -->
-        <div id="screen-skeletonState" class="screen-view">
-            <div class="app-bar">
-                <button class="icon-btn" onclick="switchScreen('home')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></button>
-                <h2>جاري التحميل...</h2>
-                <span></span>
-            </div>
-
-            <style>
-                @keyframes pulse {
-                    0% { opacity: 0.6; }
-                    50% { opacity: 0.2; }
-                    100% { opacity: 0.6; }
-                }
-                .skeleton {
-                    background: var(--border);
-                    border-radius: var(--radius-sm);
-                    animation: pulse 1.5s infinite ease-in-out;
-                }
-            </style>
-
             <div style="padding: 16px; display: flex; flex-direction: column; gap: 16px;">
-                <div class="skeleton" style="width: 100%; height: 140px; border-radius: var(--radius-lg);"></div>
+                <div class="skeleton" style="width: 100%; height: 140px;"></div>
                 <div style="display: flex; gap: 12px;">
-                    <div class="skeleton" style="width: 60px; height: 60px; border-radius: 50%;"></div>
-                    <div class="skeleton" style="width: 60px; height: 60px; border-radius: 50%;"></div>
-                    <div class="skeleton" style="width: 60px; height: 60px; border-radius: 50%;"></div>
-                    <div class="skeleton" style="width: 60px; height: 60px; border-radius: 50%;"></div>
+                    <div class="skeleton" style="width: 60px; height: 60px; border-radius: 9999px;"></div>
+                    <div class="skeleton" style="width: 60px; height: 60px; border-radius: 9999px;"></div>
+                    <div class="skeleton" style="width: 60px; height: 60px; border-radius: 9999px;"></div>
+                    <div class="skeleton" style="width: 60px; height: 60px; border-radius: 9999px;"></div>
                 </div>
-                <div class="skeleton" style="width: 100%; height: 20px;"></div>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div class="product-grid" style="padding: 0;">
                     <div class="skeleton" style="height: 180px;"></div>
                     <div class="skeleton" style="height: 180px;"></div>
                 </div>
             </div>
         </div>
 
-        <!-- ================= شريط التنقل السفلي للزبون ================= -->
-        <div class="bottom-nav" id="main-bottom-nav">
-            <button class="nav-item active" onclick="switchScreen('home'); setActiveNav(this)">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-                الرئيسية
-            </button>
-            <button class="nav-item" onclick="switchScreen('catalog'); setActiveNav(this)">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
-                الأقسام
-            </button>
-            <button class="nav-item" onclick="switchScreen('cart'); setActiveNav(this)">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
-                السلة
-            </button>
-            <button class="nav-item" onclick="switchScreen('orders'); setActiveNav(this)">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-                الطلبات
-            </button>
-            <button class="nav-item" onclick="switchScreen('profile'); setActiveNav(this)">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                حسابي
-            </button>
+        <!-- ================= EMPTY STATE ================= -->
+        <div id="screen-empty" class="view-screen">
+            <div class="app-bar">
+                <span class="app-bar-title">المفضلة</span>
+            </div>
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                </div>
+                <h3 style="font-size: 18px; font-weight: 700;">لا توجد منتجات في المفضلة</h3>
+                <p class="text-muted">قم بإضافة المنتجات الطبية التي تطلبها باستمرار للوصول السريع إليها لاحقاً.</p>
+                <button class="btn-primary" style="width: auto; padding: 10px 24px; margin-top: 12px;" onclick="switchScreen('categories')">تصفح المنتجات</button>
+            </div>
         </div>
 
     </div>
 
-    <script>
-        // دالة تبديل الشاشات وتحديث شريط البิลز العلوي
-        function switchScreen(screenId) {
-            document.querySelectorAll('.screen-view').forEach(el => {
-                el.classList.remove('active');
-            });
-            const target = document.getElementById('screen-' + screenId);
-            if (target) {
-                target.classList.add('active');
-            }
+    <!-- Toast Notification Element -->
+    <div id="toast" class="toast">تمت العملية بنجاح</div>
+</div>
 
-            // تحديث الأزرار في شريط المراجعة العلوي
-            document.querySelectorAll('.screen-pill').forEach(pill => {
-                pill.classList.remove('active');
-                if (pill.getAttribute('onclick').includes(screenId)) {
-                    pill.classList.add('active');
-                }
-            });
+<script>
+    /* ==========================================
+       INTERACTION & NAVIGATION LOGIC
+       ========================================== */
+    function switchScreen(screenId) {
+        // Hide all screens
+        const screens = document.querySelectorAll('.view-screen');
+        screens.forEach(s => s.classList.remove('active'));
 
-            // إخفاء الشريط السفلي في الشاشات الأولى غير الرئيسية
-            const bottomNav = document.getElementById('main-bottom-nav');
-            if (['welcome', 'auth', 'otpVerify', 'accountType'].includes(screenId)) {
-                bottomNav.style.display = 'none';
+        // Show target screen
+        const target = document.getElementById('screen-' + screenId);
+        if (target) {
+            target.classList.add('active');
+        }
+
+        // Update reviewer pills active state
+        const pills = document.querySelectorAll('.screen-pill');
+        pills.forEach(p => {
+            if (p.getAttribute('onclick').includes(screenId)) {
+                p.classList.add('active');
             } else {
-                bottomNav.style.display = 'flex';
+                p.classList.remove('active');
             }
-        }
+        });
+    }
 
-        function setActiveNav(btn) {
-            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
-            btn.classList.add('active');
-        }
+    function showToast(message) {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.classList.add('show');
+        setTimeout(() => {
+            toast.classList.remove('show');
+        }, 2500);
+    }
 
-        // تبديل الوضع الليلي والنهاري
-        function toggleTheme() {
-            const body = document.body;
-            const currentTheme = body.getAttribute('data-theme');
-            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-            body.setAttribute('data-theme', newTheme);
-            
-            const themeIcon = document.getElementById('theme-icon');
-            if (newTheme === 'dark') {
-                themeIcon.innerHTML = '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>';
-            } else {
-                themeIcon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
-            }
+    function toggleDarkMode() {
+        const body = document.body;
+        if (body.getAttribute('data-theme') === 'dark') {
+            body.removeAttribute('data-theme');
+            showToast('تم التبديل للوضع الفاتح');
+        } else {
+            body.setAttribute('data-theme', 'dark');
+            showToast('تم التبديل للوضع الليلي');
         }
+    }
+</script>
 
-        function selectAccountType(el) {
-            const cards = el.parentElement.querySelectorAll('.card');
-            cards.forEach(c => c.style.borderColor = 'var(--border)');
-            el.style.borderColor = 'var(--primary)';
-        }
-    </script>
 </body>
 </html>
